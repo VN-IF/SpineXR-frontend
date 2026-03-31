@@ -1,36 +1,122 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SpineXR Frontend
 
-## Getting Started
+Next.js frontend for the SpineXR clinical decision support system — spine X-ray analysis with AI-assisted confidence scoring.
 
-First, run the development server:
+## Prerequisites
+
+| Tool    | Version  |
+|---------|----------|
+| Node.js | 18.17+   |
+| npm     | 9+       |
+| Backend | Running on `:8000` (see `spinexr-backend` README) |
+
+## Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repo>
+cd spinexr-frontend
+npm install
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Edit `.env.local` and set your backend URL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable              | Required | Description                                   |
+|-----------------------|----------|-----------------------------------------------|
+| `NEXT_PUBLIC_API_URL` | yes      | Backend base URL, e.g. `http://localhost:8000` |
 
-## Learn More
+## Commands
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev      # Start dev server → http://localhost:3000
+npm run build    # Production build
+npm run start    # Serve production build
+npm run lint     # ESLint check
+npx prettier --write . # Format all files
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/
+│   ├── api/auth/token/route.ts   # httpOnly cookie management for refresh token
+│   ├── layout.tsx                # Root layout (Inter font, global CSS, ToastContainer)
+│   └── globals.css               # Tailwind v4 design tokens (@theme)
+├── components/
+│   └── ui/                       # Primitive components
+│       ├── button.tsx
+│       ├── input.tsx
+│       ├── badge.tsx
+│       ├── spinner.tsx
+│       ├── card.tsx
+│       ├── modal.tsx
+│       ├── tabs.tsx
+│       └── toast.tsx             # ToastContainer (mount once, driven by lib/toast.ts)
+├── hooks/
+│   ├── useApi.ts                 # Data-fetching hook: { data, loading, error, refetch }
+│   └── useToast.ts               # useToast() → imperative toast API
+├── lib/
+│   ├── api/                      # Typed endpoint functions (never call fetch directly from components)
+│   │   ├── auth.ts               # login(), getMe()
+│   │   ├── cases.ts              # listCases(), getCase(), createCase(), updateCase(), deleteCase()
+│   │   ├── uploads.ts            # requestUpload(), listUploads(), getUpload()
+│   │   ├── inference.ts          # startInference(), getInference(), listInferenceRuns()
+│   │   └── index.ts              # Re-exports as authApi / casesApi / uploadsApi / inferenceApi
+│   ├── api.ts                    # Axios client, auth interceptors, global error handling
+│   ├── auth.ts                   # Token management
+│   ├── toast.ts                  # Imperative toast emitter (pub-sub, no React dependency)
+│   └── utils.ts                  # cn() helper
+└── types/
+    └── api.ts                    # Shared TypeScript interfaces (TokenResponse, CaseOut, …)
+```
 
-## Deploy on Vercel
+## API Layer
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+All server calls go through `src/lib/api/`. Components import from there — never call `fetch` or `axios` directly.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```ts
+import { casesApi } from '@/lib/api';
+
+const cases = await casesApi.listCases({ page: 1, page_size: 20 });
+```
+
+For data fetching with loading state, use `useApi`:
+
+```ts
+const { data, loading, error, refetch } = useApi(() => casesApi.listCases());
+```
+
+### Global error handling (automatic, no per-call code needed)
+
+| Condition | Behaviour |
+|---|---|
+| Network error | Toast: "No network connection" |
+| 5xx | Toast: "Server error, please try again" |
+| 403 | Toast: "You do not have permission to perform this action" |
+| 401 | Silent token refresh → replay request; redirect to `/login` on failure |
+| Other (4xx) | Thrown to the caller — handle per component |
+
+## Toast System
+
+```ts
+import { useToast } from '@/hooks/useToast';
+
+const toast = useToast();
+toast.success('Saved');
+toast.error('Something went wrong');
+toast.warning('Unsaved changes');
+toast.info('Processing…');
+```
+
+- Bottom-right, auto-dismiss after 4 s, manually closeable
+- Max 3 visible at once (oldest dropped)
+- `role="alert"` / `aria-live="polite"`
+
+## Token Security Model
+
+- **Access token** — stored in module memory + `sessionStorage` (survives tab reload, not cross-tab). Never in `localStorage`.
+- **Refresh token** — stored in an `httpOnly` cookie via `/api/auth/token`. JavaScript cannot read it.
+- On 401, the Axios interceptor silently refreshes the access token and replays queued requests. If refresh fails, the user is redirected to `/login`.

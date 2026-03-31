@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* ── Typography ─────────────────────────────────────────── */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  /* ── Primary (deep blue) ────────────────────────────────── */
+  --color-primary-50:  #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
+  --color-primary-900: #1e3a8a;
+  --color-primary-950: #172554;
+
+  /* ── Status colours (confidence / alert indicators) ─────── */
+  --color-status-success:       #16a34a;
+  --color-status-success-light: #dcfce7;
+  --color-status-success-text:  #14532d;
+
+  --color-status-warning:       #ca8a04;
+  --color-status-warning-light: #fef9c3;
+  --color-status-warning-text:  #713f12;
+
+  --color-status-danger:        #dc2626;
+  --color-status-danger-light:  #fee2e2;
+  --color-status-danger-text:   #7f1d1d;
+
+  --color-status-info:          #0284c7;
+  --color-status-info-light:    #e0f2fe;
+  --color-status-info-text:     #0c4a6e;
+
+  --color-status-neutral:       #64748b;
+  --color-status-neutral-light: #f1f5f9;
+  --color-status-neutral-text:  #1e293b;
+
+  /* ── Shadows ────────────────────────────────────────────── */
+  --shadow-card:  0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-focus: 0 0 0 3px rgb(37 99 235 / 0.3);
+
+  /* ── Border radius overrides ────────────────────────────── */
+  --radius-DEFAULT: 0.375rem;
+  --radius-lg:      0.5rem;
+  --radius-xl:      0.75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --color-bg:             theme(--color-slate-50);
+    --color-surface:        #ffffff;
+    --color-border:         theme(--color-slate-200);
+    --color-text-primary:   theme(--color-slate-900);
+    --color-text-secondary: theme(--color-slate-500);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+    font-family: var(--font-sans);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
 }
