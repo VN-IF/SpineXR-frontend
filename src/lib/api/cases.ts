@@ -1,9 +1,11 @@
 import { del, get, post, put } from '@/lib/api';
-import type { CaseCreate, CaseOut, CaseUpdate, PaginatedResponse } from '@/types/api';
+import type { CaseCreate, CaseOut, CaseStatus, CaseUpdate, PaginatedResponse } from '@/types/api';
 
 export interface ListCasesParams {
   page?: number;
   page_size?: number;
+  status?: CaseStatus | '';
+  search?: string;
 }
 
 export function listCases(params?: ListCasesParams): Promise<PaginatedResponse<CaseOut>> {
