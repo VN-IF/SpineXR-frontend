@@ -58,20 +58,30 @@ export function DashboardContent() {
     setLoading(true);
     setError(null);
 
+    let redirecting = false;
     try {
       const data = await casesApi.listCases({
         page,
-        page_size: PAGE_SIZE,
         status: status || undefined,
         search: debouncedSearch || undefined,
       });
-      if (!abortRef.current) setResult(data);
+      if (!abortRef.current) {
+        const totalPages = Math.ceil(data.total / PAGE_SIZE);
+        if (data.total > 0 && page > totalPages) {
+          redirecting = true;
+          const params = new URLSearchParams(searchParams.toString());
+          params.set('page', String(totalPages));
+          router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+          return;
+        }
+        setResult(data);
+      }
     } catch {
       if (!abortRef.current) setError('Không thể tải danh sách cases.');
     } finally {
-      if (!abortRef.current) setLoading(false);
+      if (!abortRef.current && !redirecting) setLoading(false);
     }
-  }, [page, status, debouncedSearch]);
+  }, [page, status, debouncedSearch, router, pathname, searchParams]);
 
   useEffect(() => {
     void fetchCases();
