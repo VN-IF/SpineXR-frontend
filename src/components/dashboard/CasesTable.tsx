@@ -9,7 +9,7 @@ import type { CaseOut } from '@/types/api';
 // ── Format helpers ────────────────────────────────────────────────────────────
 
 function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat('vi-VN', {
+  return new Intl.DateTimeFormat('en-US', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -28,13 +28,13 @@ function StatusBadge({ status }: { status: CaseOut['status'] }) {
           className="pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-status-info"
           aria-hidden="true"
         />
-        Đang mở
+        Open
       </span>
     );
   }
 
   return (
-    <Badge variant="success">Hoàn thành</Badge>
+    <Badge variant="success">Completed</Badge>
   );
 }
 
@@ -52,19 +52,19 @@ export function CasesTable({ cases }: CasesTableProps) {
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50">
               <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Mã ca
+                Case ID
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Ngày tạo
+                Created at
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Số ảnh
+                Image count
               </th>
               <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Trạng thái
+                Status
               </th>
               <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Hành động
+                Action
               </th>
             </tr>
           </thead>
@@ -76,7 +76,7 @@ export function CasesTable({ cases }: CasesTableProps) {
               >
                 <td className="px-6 py-4 font-medium text-slate-900">
                   {c.patient_code ?? (
-                    <span className="text-slate-400 italic">Chưa có mã</span>
+                    <span className="text-slate-400 italic">No case</span>
                   )}
                 </td>
                 <td className="px-6 py-4 text-slate-600">
@@ -95,7 +95,7 @@ export function CasesTable({ cases }: CasesTableProps) {
                       size="sm"
                       leftIcon={<EyeIcon className="h-3.5 w-3.5" />}
                     >
-                      Xem
+                      View
                     </Button>
                   </Link>
                 </td>

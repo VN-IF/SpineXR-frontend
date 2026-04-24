@@ -27,7 +27,7 @@ export function CasesTableSkeleton() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50">
-              {['Mã ca', 'Ngày tạo', 'Số ảnh', 'Trạng thái', 'Hành động'].map((col) => (
+              {['Case ID', 'Created at', 'Image count', 'Status', 'Action'].map((col) => (
                 <th
                   key={col}
                   className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400"

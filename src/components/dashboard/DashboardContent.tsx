@@ -77,7 +77,7 @@ export function DashboardContent() {
         setResult(data);
       }
     } catch {
-      if (!abortRef.current) setError('Không thể tải danh sách cases.');
+      if (!abortRef.current) setError('Failed to load cases.');
     } finally {
       if (!abortRef.current && !redirecting) setLoading(false);
     }
@@ -162,7 +162,7 @@ export function DashboardContent() {
       {hasOpenCases && (
         <div className="flex items-center gap-1.5 text-xs text-slate-500">
           <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          Tự động làm mới sau mỗi 10 giây
+          Auto-refreshing every 10 seconds
         </div>
       )}
 

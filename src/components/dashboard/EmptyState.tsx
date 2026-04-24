@@ -16,13 +16,13 @@ export function EmptyState({ isFiltered = false }: EmptyStateProps) {
       </div>
 
       <h3 className="mt-5 text-base font-semibold text-slate-900">
-        {isFiltered ? 'Không tìm thấy case nào' : 'Chưa có case nào'}
+        {isFiltered ? 'No cases found' : 'No cases yet'}
       </h3>
 
       <p className="mt-1.5 max-w-xs text-sm text-slate-500">
         {isFiltered
-          ? 'Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.'
-          : 'Hãy tạo case đầu tiên để bắt đầu phân tích X-quang cột sống.'}
+          ? 'Try adjusting filters or search terms.'
+          : 'Create your first case to start analyzing spine X-rays.'}
       </p>
 
       {!isFiltered && (
@@ -32,7 +32,7 @@ export function EmptyState({ isFiltered = false }: EmptyStateProps) {
             variant="primary"
             leftIcon={<PlusIcon className="h-4 w-4" />}
           >
-            Tạo case mới
+            Create new case
           </Button>
         </Link>
       )}

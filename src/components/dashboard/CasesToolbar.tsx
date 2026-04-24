@@ -9,9 +9,9 @@ import type { CaseStatus } from '@/types/api';
 type StatusFilter = CaseStatus | '';
 
 const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: '', label: 'Tất cả trạng thái' },
-  { value: 'open', label: 'Đang mở' },
-  { value: 'completed', label: 'Hoàn thành' },
+  { value: '', label: 'All statuses' },
+  { value: 'open', label: 'Open' },
+  { value: 'completed', label: 'Completed' },
 ];
 
 interface CasesToolbarProps {
@@ -37,7 +37,7 @@ export function CasesToolbar({
           size="md"
           leftIcon={<PlusIcon className="h-4 w-4" />}
         >
-          Tạo case mới
+          Create new case
         </Button>
       </Link>
 
@@ -48,11 +48,11 @@ export function CasesToolbar({
           <Input
             id="case-search"
             type="search"
-            placeholder="Tìm theo mã ca…"
+            placeholder="Search case ID…"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             leftAddon={<MagnifyingGlassIcon className="h-4 w-4" />}
-            aria-label="Tìm kiếm case"
+            aria-label="Search case"
           />
         </div>
 
@@ -65,7 +65,7 @@ export function CasesToolbar({
             id="status-filter"
             value={status}
             onChange={(e) => onStatusChange(e.target.value as StatusFilter)}
-            aria-label="Lọc theo trạng thái"
+            aria-label="Filter by status"
             className="h-10 w-full rounded border border-slate-300 bg-white py-2 pl-9 pr-8 text-sm text-slate-900 transition-colors hover:border-slate-400 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600 sm:w-auto"
           >
             {STATUS_OPTIONS.map((opt) => (

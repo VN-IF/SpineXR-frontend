@@ -8,10 +8,10 @@ export default function DashboardPage() {
       {/* Page heading */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Danh sách cases
+          List of cases
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Tất cả các ca chẩn đoán X-quang cột sống của bạn
+          All your spine X-ray analysis cases
         </p>
       </div>
 

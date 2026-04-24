@@ -19,11 +19,11 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
     <div className="flex items-center justify-between px-1">
       {/* Summary */}
       <p className="text-sm text-slate-600">
-        Hiển thị{' '}
+        Displaying{' '}
         <span className="font-semibold text-slate-900">
           {from}–{to}
         </span>{' '}
-        trong tổng{' '}
+        of{' '}
         <span className="font-semibold text-slate-900">{total}</span> cases
       </p>
 
@@ -36,9 +36,9 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
           leftIcon={<ChevronLeftIcon className="h-4 w-4" />}
-          aria-label="Trang trước"
+          aria-label="Previous page"
         >
-          Trước
+          Previous
         </Button>
 
         <span className="min-w-[4rem] text-center text-sm font-medium text-slate-700">
@@ -52,9 +52,9 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
           rightIcon={<ChevronRightIcon className="h-4 w-4" />}
-          aria-label="Trang sau"
+          aria-label="Next page"
         >
-          Sau
+          Next
         </Button>
       </div>
     </div>

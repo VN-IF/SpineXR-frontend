@@ -71,7 +71,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
             onClick={handleLogout}
             leftIcon={<ArrowRightStartOnRectangleIcon className="h-4 w-4" />}
           >
-            Đăng xuất
+            Logout
           </Button>
         </div>
       </div>
