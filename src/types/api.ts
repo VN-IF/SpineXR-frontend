@@ -26,11 +26,15 @@ export interface PaginatedResponse<T> {
 
 // ── Cases ─────────────────────────────────────────────────────────────────────
 
+export type CaseStatus = 'open' | 'completed';
+
 export interface CaseOut {
   id: string;
   created_by: string;
   patient_code: string | null;
   notes: string | null;
+  status: CaseStatus;
+  upload_count: number;
   created_at: string;
   updated_at: string;
 }
