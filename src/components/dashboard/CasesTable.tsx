@@ -3,20 +3,8 @@ import { EyeIcon } from '@heroicons/react/20/solid';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { FormattedDateTime } from '@/components/ui/formatted-date';
 import type { CaseOut } from '@/types/api';
-
-// ── Format helpers ────────────────────────────────────────────────────────────
-
-function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat('en-US', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
-}
 
 // ── Status badge ──────────────────────────────────────────────────────────────
 
@@ -80,7 +68,7 @@ export function CasesTable({ cases }: CasesTableProps) {
                   )}
                 </td>
                 <td className="px-6 py-4 text-slate-600">
-                  {formatDate(c.created_at)}
+                  <FormattedDateTime iso={c.created_at} />
                 </td>
                 <td className="px-6 py-4 text-slate-600">
                   {c.upload_count}
