@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { authApi } from '@/lib/api/index';
 
@@ -25,9 +24,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
-      <Suspense fallback={<div className="h-16 border-b border-slate-200 bg-white" />}>
-        <DashboardHeader user={user} />
-      </Suspense>
+      <DashboardHeader user={user} />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         {children}

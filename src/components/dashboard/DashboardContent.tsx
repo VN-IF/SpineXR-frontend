@@ -106,20 +106,22 @@ export function DashboardContent() {
 
   // ── URL update helpers ─────────────────────────────────────────────────────
 
-  function pushParams(overrides: Record<string, string | number | undefined>) {
-    const params = new URLSearchParams(searchParams.toString());
+  const pushParams = useCallback(
+    (overrides: Record<string, string | number | undefined>) => {
+      const params = new URLSearchParams(searchParams.toString());
 
-    for (const [key, val] of Object.entries(overrides)) {
-      if (val === undefined || val === '') {
-        params.delete(key);
-      } else {
-        params.set(key, String(val));
+      for (const [key, val] of Object.entries(overrides)) {
+        if (val === undefined || val === '') {
+          params.delete(key);
+        } else {
+          params.set(key, String(val));
+        }
       }
-    }
 
-    // Always reset to page 1 when filters change (unless page itself changes)
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    },
+    [router, pathname, searchParams],
+  );
 
   function handleStatusChange(value: StatusFilter) {
     pushParams({ status: value, page: 1 });
@@ -131,11 +133,9 @@ export function DashboardContent() {
 
   // Debounced search → update URL
   useEffect(() => {
-    // Skip on first mount if url already matches
     if (debouncedSearch === searchFromUrl) return;
     pushParams({ search: debouncedSearch, page: 1 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch]);
+  }, [debouncedSearch, searchFromUrl, pushParams]);
 
   function handlePageChange(newPage: number) {
     pushParams({ page: newPage });

@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
 import { MagnifyingGlassIcon, PlusIcon, FunnelIcon } from '@heroicons/react/20/solid';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
