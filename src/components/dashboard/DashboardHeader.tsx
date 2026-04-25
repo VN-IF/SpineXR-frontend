@@ -3,20 +3,16 @@
 import { useRouter } from 'next/navigation';
 import { ArrowRightStartOnRectangleIcon } from '@heroicons/react/24/outline';
 import { Button } from '@/components/ui/button';
-import { clearAccessToken, clearRefreshToken } from '@/lib/auth';
-import type { UserOut } from '@/types/api';
+import { useAuthStore } from '@/stores/auth-store';
 
-interface DashboardHeaderProps {
-  user: UserOut | null;
-}
-
-export function DashboardHeader({ user }: DashboardHeaderProps) {
+export function DashboardHeader() {
   const router = useRouter();
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
 
   async function handleLogout() {
-    clearAccessToken();
-    await clearRefreshToken();
-    router.push('/login');
+    await logout();
+    router.replace('/login');
   }
 
   return (

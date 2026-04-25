@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { FormattedDateTime } from '@/components/ui/formatted-date';
 import type { CaseOut } from '@/types/api';
 
+
 // ── Status badge ──────────────────────────────────────────────────────────────
 
 function StatusBadge({ status }: { status: CaseOut['status'] }) {
