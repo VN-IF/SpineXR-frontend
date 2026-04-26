@@ -74,7 +74,6 @@ api.interceptors.response.use(
     }
 
     if (status !== 401 || originalRequest._retry || originalRequest.url?.includes('/auth/login')) {
-      console.log('Rejecting request:', originalRequest.url, status, originalRequest._retry);
       return Promise.reject(error);
     }
 
