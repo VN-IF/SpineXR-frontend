@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { AuthBootstrap } from '@/components/auth/AuthBootstrap';
 import { ToastContainer } from '@/components/ui/toast';
 import { MSWProvider } from '@/mocks/MSWProvider';
 import './globals.css';
@@ -23,7 +24,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
-        <MSWProvider>{children}</MSWProvider>
+        <MSWProvider>
+          <AuthBootstrap />
+          {children}
+        </MSWProvider>
         <ToastContainer />
       </body>
     </html>

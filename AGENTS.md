@@ -16,6 +16,12 @@ This is **Next.js 16** — APIs and conventions differ significantly from earlie
 - Refresh token: httpOnly cookie via the `/api/auth/token` Route Handler (POST/GET/DELETE).
 - `cookies()` from `next/headers` is async — always `await cookies()`.
 
+**State management**
+- Global state lives in Zustand stores under `src/stores/`. Do NOT use React Context for application state — Context is reserved for infrastructure providers (e.g. `MSWProvider`).
+- Each store exports a `use{Domain}Store` hook. Consumer components must NOT import the store directly — wrap it in a public hook at `src/hooks/use{Domain}.ts` to hide implementation details (Zustand selectors, internal actions, store identity).
+- Use `useShallow` from `zustand/react/shallow` whenever a selector returns a new object/array — Zustand v5 will infinite-loop otherwise.
+- Auth-infrastructure code (`AuthBootstrap`, etc.) is the one exception and may import `useAuthStore` directly, since it needs access to internal actions (`bootstrap`, `setState`).
+
 **Headless UI v2**
 - `Dialog` uses `DialogBackdrop` (not `Dialog.Overlay`).
 - Tabs: use named exports `TabGroup`, `TabList`, `TabPanel`, `TabPanels`.
@@ -61,9 +67,10 @@ The backend is mocked in development — all Axios calls are intercepted by MSW.
 ```
 src/
   app/                  # App Router pages, layouts, Route Handlers
+    (auth)/             # Route group — shared layout for /login, /forgot-password
     api/auth/token/     # Refresh-token Route Handler
   components/ui/        # Shared UI primitives
-  hooks/                # React hooks (useApi, useToast)
+  hooks/                # Public React hooks (useAuth, useApi, useToast)
   lib/
     api/                # Domain API clients (auth, cases, inference, uploads)
     auth.ts             # Token helpers
@@ -74,7 +81,9 @@ src/
     browser.ts          # setupWorker entry point
     index.ts            # combined handlers export
     MSWProvider.tsx     # Client Component — initialises worker before render
+  stores/               # Zustand stores (one file per domain)
   types/api.ts          # Shared API types
+  proxy.ts              # Next.js proxy (route guard via refresh-token cookie)
 ```
 
 ## Remember: Do not make any changes until you have 95% confidence in what you need to build. Ask me follow-up questions until you reach that confidence.
