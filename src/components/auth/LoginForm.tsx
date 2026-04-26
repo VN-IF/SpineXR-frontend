@@ -6,20 +6,19 @@ import Link from 'next/link';
 import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useAuthStore } from '@/stores/auth-store';
+import { useAuth } from '@/hooks/useAuth';
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const login = useAuthStore((s) => s.login);
+  const { login } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submit() {
     setError(null);
     setSubmitting(true);
     try {
@@ -27,17 +26,25 @@ export function LoginForm() {
       const from = searchParams.get('from');
       router.replace(from && from.startsWith('/') ? from : '/dashboard');
     } catch (err) {
-      const message =
-        axios.isAxiosError(err) && err.response?.data?.detail
-          ? String(err.response.data.detail)
-          : 'Login failed. Please try again.';
-      setError(message);
+      const isAuthError = axios.isAxiosError(err) && err.response?.status === 401;
+      setError(
+        isAuthError
+          ? 'Login failed. Please check your credentials and try again.'
+          : 'Something went wrong. Please try again.',
+      );
       setSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+      className="flex flex-col gap-4"
+      noValidate
+    >
       <Input
         label="Email"
         type="email"

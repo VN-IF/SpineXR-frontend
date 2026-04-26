@@ -3,7 +3,6 @@ import { authApi } from '@/lib/api/index';
 import {
   clearAccessToken,
   clearRefreshToken,
-  getAccessToken,
   setAccessToken,
   setRefreshToken,
 } from '@/lib/auth';
@@ -29,27 +28,29 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
 
   bootstrap: async () => {
     if (get().isBootstrapped) return;
-    const token = getAccessToken();
-    if (!token) {
-      set({ isLoading: false, isBootstrapped: true });
-      return;
-    }
     try {
+      // Always attempt getMe(): if access token is missing/stale, the api
+      // interceptor handles 401 by refreshing via the httpOnly cookie. We only
+      // land in catch when both the request and the refresh have failed.
       const user = await authApi.getMe();
       set({ user, isLoading: false, isBootstrapped: true });
     } catch {
-      // Stale token — interceptor will have tried refresh; if we land here, both failed.
       clearAccessToken();
       set({ user: null, isLoading: false, isBootstrapped: true });
     }
   },
 
   login: async (email, password) => {
-    const tokens = await authApi.login({ email, password });
-    setAccessToken(tokens.access_token);
-    await setRefreshToken(tokens.refresh_token);
-    const user = await authApi.getMe();
-    set({ user, isLoading: false, isBootstrapped: true });
+    set({ isLoading: true });
+    try {
+      const tokens = await authApi.login({ email, password });
+      setAccessToken(tokens.access_token);
+      await setRefreshToken(tokens.refresh_token);
+      const user = await authApi.getMe();
+      set({ user, isBootstrapped: true });
+    } finally {
+      set({ isLoading: false });
+    }
   },
 
   logout: async () => {

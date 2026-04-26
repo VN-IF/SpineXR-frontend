@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 const REFRESH_COOKIE = 'spinexr_rt';
 const PUBLIC_PATHS = ['/login', '/forgot-password'];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const hasRefreshCookie = request.cookies.has(REFRESH_COOKIE);
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));

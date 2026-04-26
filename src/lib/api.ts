@@ -1,5 +1,11 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
-import { clearAccessToken, getAccessToken, setAccessToken, setRefreshToken } from './auth';
+import {
+  clearAccessToken,
+  clearRefreshToken,
+  getAccessToken,
+  setAccessToken,
+  setRefreshToken,
+} from './auth';
 import { toast } from './toast';
 
 const api: AxiosInstance = axios.create({
@@ -67,7 +73,8 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (status !== 401 || originalRequest._retry) {
+    if (status !== 401 || originalRequest._retry || originalRequest.url?.includes('/auth/login')) {
+      console.log('Rejecting request:', originalRequest.url, status, originalRequest._retry);
       return Promise.reject(error);
     }
 
@@ -118,8 +125,18 @@ api.interceptors.response.use(
     } catch (refreshError) {
       processQueue(refreshError, null);
       clearAccessToken();
+      // Also clear the httpOnly refresh cookie so the proxy doesn't keep
+      // treating the user as "logged in" and bouncing them between /login
+      // and /dashboard.
+      try {
+        await clearRefreshToken();
+      } catch {
+        // best-effort
+      }
       if (typeof window !== 'undefined') {
-        window.location.href = '/login';
+        // Soft-redirect via a custom event so the React tree (and Zustand state)
+        // survives. AuthBootstrap listens and calls router.replace('/login').
+        window.dispatchEvent(new CustomEvent('auth:expired'));
       }
       return Promise.reject(refreshError);
     } finally {
