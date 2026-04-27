@@ -53,9 +53,9 @@ export function DashboardContent() {
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef(false);
 
-  const fetchCases = useCallback(async () => {
+  const fetchCases = useCallback(async (silent = false) => {
     abortRef.current = false;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
 
     let redirecting = false;
@@ -79,7 +79,7 @@ export function DashboardContent() {
     } catch {
       if (!abortRef.current) setError('Failed to load cases.');
     } finally {
-      if (!abortRef.current && !redirecting) setLoading(false);
+      if (!abortRef.current && !redirecting && !silent) setLoading(false);
     }
   }, [page, status, debouncedSearch, router, pathname, searchParams]);
 
@@ -98,7 +98,7 @@ export function DashboardContent() {
     if (!hasOpenCases) return;
 
     const timer = setInterval(() => {
-      void fetchCases();
+      void fetchCases(true);
     }, REFRESH_INTERVAL_MS);
 
     return () => clearInterval(timer);
