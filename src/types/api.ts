@@ -88,3 +88,25 @@ export interface InferenceRunOut {
 export interface ApiError {
   detail: string;
 }
+
+// ── Password reset ────────────────────────────────────────────────────────────
+
+export type PasswordResetErrorCode = 'RESET_TOKEN_EXPIRED' | 'INVALID_RESET_TOKEN';
+
+export interface PasswordResetError {
+  error_code: PasswordResetErrorCode;
+  message: string;
+}
+
+export interface PasswordResetRequestBody {
+  email: string;
+}
+
+export interface PasswordResetConfirmBody {
+  token: string;
+  new_password: string;
+}
+
+export interface MessageResponse {
+  message: string;
+}

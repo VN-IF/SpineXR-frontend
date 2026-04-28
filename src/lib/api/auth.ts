@@ -1,5 +1,11 @@
 import { get, post } from '@/lib/api';
-import type { TokenResponse, UserOut } from '@/types/api';
+import type {
+  MessageResponse,
+  PasswordResetConfirmBody,
+  PasswordResetRequestBody,
+  TokenResponse,
+  UserOut,
+} from '@/types/api';
 
 export interface LoginBody {
   email: string;
@@ -12,4 +18,16 @@ export function login(body: LoginBody): Promise<TokenResponse> {
 
 export function getMe(): Promise<UserOut> {
   return get<UserOut>('/v1/auth/me');
+}
+
+export function requestPasswordReset(
+  body: PasswordResetRequestBody,
+): Promise<MessageResponse> {
+  return post<MessageResponse>('/v1/auth/password-reset/request', body);
+}
+
+export function confirmPasswordReset(
+  body: PasswordResetConfirmBody,
+): Promise<MessageResponse> {
+  return post<MessageResponse>('/v1/auth/password-reset/confirm', body);
 }

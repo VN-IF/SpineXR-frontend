@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 const REFRESH_COOKIE = 'spinexr_rt';
-const PUBLIC_PATHS = ['/login', '/forgot-password'];
+const PUBLIC_PATHS = ['/login', '/forgot-password', '/reset-password', '/accept-invite'];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
