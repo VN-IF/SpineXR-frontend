@@ -1,12 +1,60 @@
 import { http, HttpResponse } from 'msw';
 import type { TokenResponse, UserOut } from '@/types/api';
-import { mockUser, MOCK_PASSWORD } from '../fixtures/users';
+import { decodeJwt } from '@/lib/jwt';
+import { mockUser, mockAdminUser, MOCK_PASSWORD } from '../fixtures/users';
 import { delay } from '../delay';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
 
-// In-memory "current user" (swapped when admin logs in)
-let currentUser: UserOut = mockUser;
+const USERS_BY_ID: Record<string, UserOut> = {
+  [mockUser.id]: mockUser,
+  [mockAdminUser.id]: mockAdminUser,
+};
+const USERS_BY_EMAIL: Record<string, UserOut> = {
+  [mockUser.email]: mockUser,
+  [mockAdminUser.email]: mockAdminUser,
+};
+
+const REFRESH_TOKEN_PREFIX = 'mock-rt-';
+
+// Issue a JWT-shaped access token whose payload mirrors the BE schema
+// (sub, role, type, iat, exp). The signature segment is a placeholder —
+// MSW only needs the payload to be decodable for client-side role sync.
+function makeMockAccessToken(user: UserOut): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: 'HS256', typ: 'JWT' };
+  const payload = {
+    sub: user.id,
+    role: user.role,
+    type: 'access',
+    iat: now,
+    exp: now + 30 * 60,
+  };
+  const encode = (obj: unknown): string =>
+    btoa(JSON.stringify(obj))
+      .replace(/=+$/, '')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_');
+  return `${encode(header)}.${encode(payload)}.mock-signature`;
+}
+
+// Encode the user id into the mock refresh token so the /refresh handler
+// can identify the session statelessly. (Real BE uses opaque hex hashed
+// in DB — we only need the lookup capability for the mock.)
+function makeMockRefreshToken(user: UserOut): string {
+  return `${REFRESH_TOKEN_PREFIX}${user.id}`;
+}
+
+function userFromBearer(authHeader: string | null): UserOut | null {
+  if (!authHeader?.startsWith('Bearer ')) return null;
+  const payload = decodeJwt<{ sub?: string }>(authHeader.slice(7));
+  return payload?.sub ? USERS_BY_ID[payload.sub] ?? null : null;
+}
+
+function userFromRefreshToken(token: string | undefined): UserOut | null {
+  if (!token?.startsWith(REFRESH_TOKEN_PREFIX)) return null;
+  return USERS_BY_ID[token.slice(REFRESH_TOKEN_PREFIX.length)] ?? null;
+}
 
 export const authHandlers = [
   http.post(`${BASE}/v1/auth/login`, async ({ request }) => {
@@ -17,32 +65,38 @@ export const authHandlers = [
       return HttpResponse.json({ detail: 'Invalid credentials' }, { status: 401 });
     }
 
-    if (body.email === 'admin@spinexr.com') {
-      currentUser = { ...mockUser, id: 'user-2', email: 'admin@spinexr.com', full_name: 'Admin User', role: 'admin' };
-    } else if (body.email === mockUser.email) {
-      currentUser = mockUser;
-    } else {
+    const user = body.email ? USERS_BY_EMAIL[body.email] : null;
+    if (!user) {
       return HttpResponse.json({ detail: 'User not found' }, { status: 401 });
     }
 
     const response: TokenResponse = {
-      access_token: 'mock-access-token',
-      refresh_token: 'mock-refresh-token',
+      access_token: makeMockAccessToken(user),
+      refresh_token: makeMockRefreshToken(user),
       token_type: 'bearer',
     };
     return HttpResponse.json(response);
   }),
 
-  http.get(`${BASE}/v1/auth/me`, async () => {
+  http.get(`${BASE}/v1/auth/me`, async ({ request }) => {
     await delay(200);
-    return HttpResponse.json(currentUser);
+    const user = userFromBearer(request.headers.get('Authorization'));
+    if (!user) {
+      return HttpResponse.json({ detail: 'Unauthorized' }, { status: 401 });
+    }
+    return HttpResponse.json(user);
   }),
 
-  http.post(`${BASE}/v1/auth/refresh`, async () => {
+  http.post(`${BASE}/v1/auth/refresh`, async ({ request }) => {
     await delay(300);
+    const body = (await request.json()) as { refresh_token?: string };
+    const user = userFromRefreshToken(body.refresh_token);
+    if (!user) {
+      return HttpResponse.json({ detail: 'Invalid refresh token' }, { status: 401 });
+    }
     const response: TokenResponse = {
-      access_token: 'mock-access-token-refreshed',
-      refresh_token: 'mock-refresh-token-refreshed',
+      access_token: makeMockAccessToken(user),
+      refresh_token: makeMockRefreshToken(user),
       token_type: 'bearer',
     };
     return HttpResponse.json(response);
