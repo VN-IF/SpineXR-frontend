@@ -1,7 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRightStartOnRectangleIcon } from '@heroicons/react/24/outline';
+import {
+  ArrowRightStartOnRectangleIcon,
+  Cog6ToothIcon,
+} from '@heroicons/react/24/outline';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
 import { useAuth } from '@/hooks/useAuth';
@@ -22,6 +26,18 @@ export function DashboardHeader() {
 
         {/* Right side */}
         <div className="flex items-center gap-4">
+          {user?.role === 'admin' && (
+            <Link href="/admin">
+              <Button
+                variant="ghost"
+                size="sm"
+                leftIcon={<Cog6ToothIcon className="h-4 w-4" />}
+              >
+                Admin
+              </Button>
+            </Link>
+          )}
+
           {user && (
             <div className="hidden items-center gap-2 sm:flex">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-xs font-semibold text-primary-700">

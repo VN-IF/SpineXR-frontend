@@ -6,9 +6,16 @@ interface PaginationProps {
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
+  itemLabel?: string;
 }
 
-export function Pagination({ page, pageSize, total, onPageChange }: PaginationProps) {
+export function Pagination({
+  page,
+  pageSize,
+  total,
+  onPageChange,
+  itemLabel = 'cases',
+}: PaginationProps) {
   const totalPages = Math.ceil(total / pageSize);
   const from = Math.min((page - 1) * pageSize + 1, total);
   const to = Math.min(page * pageSize, total);
@@ -24,7 +31,7 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
           {from}–{to}
         </span>{' '}
         of{' '}
-        <span className="font-semibold text-slate-900">{total}</span> cases
+        <span className="font-semibold text-slate-900">{total}</span> {itemLabel}
       </p>
 
       {/* Controls */}

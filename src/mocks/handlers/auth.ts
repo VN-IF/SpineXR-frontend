@@ -88,4 +88,33 @@ export const authHandlers = [
 
     return HttpResponse.json({ message: 'Password reset successfully.' });
   }),
+
+  http.post(`${BASE}/v1/auth/invite/accept`, async ({ request }) => {
+    await delay(500);
+    const body = (await request.json()) as { token?: string; password?: string };
+
+    if (!body.token || !body.password || body.password.length < 8) {
+      return HttpResponse.json({ detail: 'Invalid input' }, { status: 422 });
+    }
+
+    if (body.token === 'expired-invite') {
+      return HttpResponse.json(
+        { error_code: 'INVITE_TOKEN_EXPIRED', message: 'Invite link has expired.' },
+        { status: 400 },
+      );
+    }
+
+    if (body.token === 'invalid-invite') {
+      return HttpResponse.json(
+        { error_code: 'INVALID_INVITE_TOKEN', message: 'Invite link is invalid.' },
+        { status: 400 },
+      );
+    }
+
+    if (body.token === 'rate-limit-invite') {
+      return HttpResponse.json({ detail: 'Too many requests' }, { status: 429 });
+    }
+
+    return HttpResponse.json({ message: 'Password set successfully.' });
+  }),
 ];
