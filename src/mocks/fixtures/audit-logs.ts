@@ -1,0 +1,86 @@
+import type { AuditLogOut } from '@/types/api';
+
+const ADMIN_ID = 'user-2';
+
+export const mockAuditLogs: AuditLogOut[] = [
+  {
+    id: 'audit-1',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_INVITE',
+    resource_id: 'user-7',
+    metadata: { email: 'dr.pham@spinexr.com' },
+    created_at: '2024-04-10T08:45:00Z',
+  },
+  {
+    id: 'audit-2',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_DEACTIVATE',
+    resource_id: 'user-5',
+    metadata: null,
+    created_at: '2024-04-08T15:20:00Z',
+  },
+  {
+    id: 'audit-3',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_ROLE_UPDATE',
+    resource_id: 'user-6',
+    metadata: { from: 'doctor', to: 'admin' },
+    created_at: '2024-03-20T14:00:00Z',
+  },
+  {
+    id: 'audit-4',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_INVITE',
+    resource_id: 'user-6',
+    metadata: { email: 'admin2@spinexr.com' },
+    created_at: '2024-03-19T13:50:00Z',
+  },
+  {
+    id: 'audit-5',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_INVITE',
+    resource_id: 'user-5',
+    metadata: { email: 'dr.le@spinexr.com' },
+    created_at: '2024-03-05T11:15:00Z',
+  },
+  {
+    id: 'audit-6',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_INVITE',
+    resource_id: 'user-4',
+    metadata: { email: 'dr.tran@spinexr.com' },
+    created_at: '2024-02-12T10:00:00Z',
+  },
+  {
+    id: 'audit-7',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_INVITE',
+    resource_id: 'user-3',
+    metadata: { email: 'dr.nguyen@spinexr.com' },
+    created_at: '2024-02-01T09:30:00Z',
+  },
+  {
+    id: 'audit-8',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_ACTIVATE',
+    resource_id: 'user-3',
+    metadata: null,
+    created_at: '2024-02-15T08:00:00Z',
+  },
+  {
+    id: 'audit-9',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_ROLE_UPDATE',
+    resource_id: 'user-3',
+    metadata: { from: 'admin', to: 'doctor' },
+    created_at: '2024-02-20T16:00:00Z',
+  },
+  {
+    id: 'audit-10',
+    user_id: ADMIN_ID,
+    action: 'ACTION_USER_INVITE',
+    resource_id: 'user-1',
+    metadata: { email: 'doctor@spinexr.com' },
+    created_at: '2024-01-15T08:00:00Z',
+  },
+];

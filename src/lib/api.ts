@@ -64,7 +64,13 @@ api.interceptors.response.use(
     const status: number = error.response.status;
 
     if (status === 403) {
-      toast.error('You do not have permission to perform this action');
+      toast.error('You do not have permission to access this page.');
+      if (
+        typeof window !== 'undefined' &&
+        originalRequest.url?.includes('/v1/admin/')
+      ) {
+        window.location.assign('/dashboard');
+      }
       return Promise.reject(error);
     }
 

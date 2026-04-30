@@ -1,5 +1,6 @@
 import { get, post } from '@/lib/api';
 import type {
+  InviteAcceptRequest,
   MessageResponse,
   PasswordResetConfirmBody,
   PasswordResetRequestBody,
@@ -30,4 +31,8 @@ export function confirmPasswordReset(
   body: PasswordResetConfirmBody,
 ): Promise<MessageResponse> {
   return post<MessageResponse>('/v1/auth/password-reset/confirm', body);
+}
+
+export function acceptInvite(body: InviteAcceptRequest): Promise<MessageResponse> {
+  return post<MessageResponse>('/v1/auth/invite/accept', body);
 }

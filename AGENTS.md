@@ -12,9 +12,15 @@ This is **Next.js 16** — APIs and conventions differ significantly from earlie
 - Config lives in `@theme { }` inside `src/app/globals.css` — do NOT create `tailwind.config.ts`.
 
 **Auth / tokens**
-- Access token: module-level memory + `sessionStorage` key `spinexr_at`.
-- Refresh token: httpOnly cookie via the `/api/auth/token` Route Handler (POST/GET/DELETE).
+- Access token: module-level memory + `sessionStorage` key `spinexr_at`. JWT-shaped (BE issues `{sub, role, type, iat, exp}` claims).
+- Refresh token: httpOnly cookie `spinexr_rt` via the `/api/auth/token` Route Handler (POST/GET/DELETE). Opaque random hex on the BE side — not a JWT, cannot be decoded.
+- Role cookie: non-httpOnly cookie `spinexr_role` mirrored from the access token's `role` claim. Set automatically by `setAccessToken()` in `src/lib/auth.ts`. **It is a routing convenience for the proxy, not a security boundary** — the BE remains authoritative and returns 403 on mismatch. The 403 interceptor in `src/lib/api.ts` redirects to `/dashboard` when an admin endpoint rejects, which covers role drift mid-session.
 - `cookies()` from `next/headers` is async — always `await cookies()`.
+
+**Route guards (`src/proxy.ts`)**
+- Protected paths require the `spinexr_rt` refresh cookie.
+- `/admin/*` additionally requires `spinexr_role=admin`. Non-admins are redirected to `/dashboard` at the edge so admin pages don't render or ship JS.
+- `/login`, `/forgot-password`, `/reset-password`, `/accept-invite` are public.
 
 **State management**
 - Global state lives in Zustand stores under `src/stores/`. Do NOT use React Context for application state — Context is reserved for infrastructure providers (e.g. `MSWProvider`).

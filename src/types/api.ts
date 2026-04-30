@@ -110,3 +110,72 @@ export interface PasswordResetConfirmBody {
 export interface MessageResponse {
   message: string;
 }
+
+// ── Invite / Accept invite ────────────────────────────────────────────────────
+
+export type InviteErrorCode = 'INVITE_TOKEN_EXPIRED' | 'INVALID_INVITE_TOKEN';
+
+export interface InviteError {
+  error_code: InviteErrorCode;
+  message: string;
+}
+
+export interface InviteAcceptRequest {
+  token: string;
+  password: string;
+}
+
+// ── Admin: users ──────────────────────────────────────────────────────────────
+
+export type UserRole = 'doctor' | 'admin';
+
+export interface UserListResponse {
+  items: UserOut[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface UserInviteRequest {
+  email: string;
+  full_name: string;
+}
+
+export interface UserUpdateRoleRequest {
+  role: UserRole;
+}
+
+export type AdminUserErrorCode =
+  | 'EMAIL_TAKEN'
+  | 'LAST_ADMIN'
+  | 'CANNOT_MODIFY_SELF_ROLE'
+  | 'CANNOT_DEACTIVATE_SELF';
+
+export interface AdminUserError {
+  error_code: AdminUserErrorCode;
+  message: string;
+}
+
+// ── Admin: audit logs ─────────────────────────────────────────────────────────
+
+export type AuditAction =
+  | 'ACTION_USER_INVITE'
+  | 'ACTION_USER_ROLE_UPDATE'
+  | 'ACTION_USER_DEACTIVATE'
+  | 'ACTION_USER_ACTIVATE';
+
+export interface AuditLogOut {
+  id: string;
+  user_id: string;
+  action: AuditAction | string;
+  resource_id: string | null;
+  metadata: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface AuditLogListResponse {
+  items: AuditLogOut[];
+  total: number;
+  page: number;
+  page_size: number;
+}

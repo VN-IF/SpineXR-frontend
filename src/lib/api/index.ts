@@ -1,3 +1,4 @@
+export * as adminApi from './admin';
 export * as authApi from './auth';
 export * as casesApi from './cases';
 export * as uploadsApi from './uploads';
