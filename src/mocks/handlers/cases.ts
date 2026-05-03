@@ -66,7 +66,7 @@ export const casesHandlers = [
     return HttpResponse.json(newCase, { status: 201 });
   }),
 
-  http.put(`${BASE}/v1/cases/:id`, async ({ params, request }) => {
+  http.patch(`${BASE}/v1/cases/:id`, async ({ params, request }) => {
     await delay(400);
     const index = casesStore.findIndex((c) => c.id === params.id);
     if (index === -1) return HttpResponse.json({ detail: 'Case not found' }, { status: 404 });

@@ -1,4 +1,4 @@
-import { del, get, post, put } from '@/lib/api';
+import { del, get, patch, post } from '@/lib/api';
 import type { CaseCreate, CaseOut, CaseStatus, CaseUpdate, PaginatedResponse } from '@/types/api';
 
 export interface ListCasesParams {
@@ -20,7 +20,7 @@ export function createCase(body: CaseCreate): Promise<CaseOut> {
 }
 
 export function updateCase(id: string, body: CaseUpdate): Promise<CaseOut> {
-  return put<CaseOut>(`/v1/cases/${id}`, body);
+  return patch<CaseOut>(`/v1/cases/${id}`, body);
 }
 
 export function deleteCase(id: string): Promise<void> {
