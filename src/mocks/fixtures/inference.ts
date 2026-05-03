@@ -77,7 +77,7 @@ export const mockInferenceRuns: InferenceRunOut[] = [
   {
     id: 'run-1',
     upload_id: 'upload-1',
-    status: 'completed',
+    status: 'accepted',
     result_json: { detections: SPINE_PATHOLOGY_RESULTS[0] },
     error_message: null,
     started_at: '2024-02-01T09:10:00Z',
@@ -87,7 +87,7 @@ export const mockInferenceRuns: InferenceRunOut[] = [
   {
     id: 'run-2',
     upload_id: 'upload-3',
-    status: 'completed',
+    status: 'accepted',
     result_json: { detections: SPINE_PATHOLOGY_RESULTS[1] },
     error_message: null,
     started_at: '2024-02-03T10:40:00Z',
@@ -143,7 +143,7 @@ export const mockInferenceRuns: InferenceRunOut[] = [
   {
     id: 'run-7',
     upload_id: 'upload-16',
-    status: 'completed',
+    status: 'rejected',
     result_json: { detections: [] },
     error_message: null,
     started_at: '2024-02-14T09:03:00Z',
@@ -327,5 +327,39 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     started_at: '2024-03-23T08:38:00Z',
     completed_at: '2024-03-23T08:38:48Z',
     created_at: '2024-03-23T08:38:00Z',
+  },
+
+  // ── In-flight runs for polling demo ───────────────────────────────────────
+  // case-1 (open) — upload-2 still being analyzed
+  {
+    id: 'run-25',
+    upload_id: 'upload-2',
+    status: 'running',
+    result_json: null,
+    error_message: null,
+    started_at: '2024-04-01T08:00:00Z',
+    completed_at: null,
+    created_at: '2024-04-01T08:00:00Z',
+  },
+  // case-9 (open) — both uploads still being analyzed
+  {
+    id: 'run-26',
+    upload_id: 'upload-19',
+    status: 'running',
+    result_json: null,
+    error_message: null,
+    started_at: '2024-04-01T08:05:00Z',
+    completed_at: null,
+    created_at: '2024-04-01T08:05:00Z',
+  },
+  {
+    id: 'run-27',
+    upload_id: 'upload-20',
+    status: 'running',
+    result_json: null,
+    error_message: null,
+    started_at: '2024-04-01T08:06:00Z',
+    completed_at: null,
+    created_at: '2024-04-01T08:06:00Z',
   },
 ];

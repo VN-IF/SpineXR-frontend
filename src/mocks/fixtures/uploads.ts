@@ -1,6 +1,10 @@
 import type { UploadOut } from '@/types/api';
 
-export const mockUploads: UploadOut[] = [
+// Fixtures omit `latest_run` — it is computed dynamically by the uploads
+// handler from the runs store so polling/retry mutations are visible.
+export type UploadFixture = Omit<UploadOut, 'latest_run'>;
+
+export const mockUploads: UploadFixture[] = [
   // ── case-1 ────────────────────────────────────────────────────────────────
   {
     id: 'upload-1',
@@ -10,7 +14,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-01T09:05:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-1/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-1/lumbar_ap.jpg',
   },
   {
     id: 'upload-2',
@@ -20,7 +24,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-01T09:07:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-1/lumbar_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-1/lumbar_lat.jpg',
   },
   // ── case-2 ────────────────────────────────────────────────────────────────
   {
@@ -31,7 +35,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-03T10:35:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-2/cervical_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-2/cervical_lat.jpg',
   },
   {
     id: 'upload-4',
@@ -41,7 +45,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-03T10:37:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-2/cervical_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-2/cervical_ap.jpg',
   },
   {
     id: 'upload-5',
@@ -51,7 +55,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-03T10:40:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-2/thoracic_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-2/thoracic_ap.jpg',
   },
   // ── case-3 ────────────────────────────────────────────────────────────────
   {
@@ -62,7 +66,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-05T14:20:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-3/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-3/lumbar_ap.jpg',
   },
   {
     id: 'upload-7',
@@ -72,7 +76,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-05T14:22:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-3/lumbar_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-3/lumbar_lat.jpg',
   },
   // ── case-4 ────────────────────────────────────────────────────────────────
   {
@@ -83,7 +87,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-08T11:10:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-4/thoracic_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-4/thoracic_lat.jpg',
   },
   {
     id: 'upload-9',
@@ -93,7 +97,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-08T11:12:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-4/thoracic_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-4/thoracic_ap.jpg',
   },
   // ── case-5 ────────────────────────────────────────────────────────────────
   {
@@ -104,7 +108,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-10T09:50:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-5/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-5/lumbar_ap.jpg',
   },
   {
     id: 'upload-11',
@@ -114,7 +118,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-10T09:52:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-5/lumbar_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-5/lumbar_lat.jpg',
   },
   {
     id: 'upload-12',
@@ -124,7 +128,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-10T09:55:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-5/whole_spine_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-5/whole_spine_ap.jpg',
   },
   // ── case-6 ────────────────────────────────────────────────────────────────
   {
@@ -135,7 +139,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-12T16:05:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-6/cervical_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-6/cervical_lat.jpg',
   },
   {
     id: 'upload-14',
@@ -145,7 +149,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-12T16:08:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-6/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-6/lumbar_ap.jpg',
   },
   // ── case-7 ────────────────────────────────────────────────────────────────
   {
@@ -156,7 +160,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-14T08:35:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-7/whole_spine_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-7/whole_spine_ap.jpg',
   },
   {
     id: 'upload-16',
@@ -166,7 +170,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-14T08:37:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-7/whole_spine_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-7/whole_spine_lat.jpg',
   },
   // ── case-8 ────────────────────────────────────────────────────────────────
   {
@@ -177,7 +181,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-16T13:05:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-8/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-8/lumbar_ap.jpg',
   },
   {
     id: 'upload-18',
@@ -187,7 +191,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-16T13:07:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-8/lumbar_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-8/lumbar_lat.jpg',
   },
 
   // ── case-9 ────────────────────────────────────────────────────────────────
@@ -199,7 +203,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-18T08:10:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-9/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-9/lumbar_ap.jpg',
   },
   {
     id: 'upload-20',
@@ -209,7 +213,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-18T08:12:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-9/lumbar_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-9/lumbar_lat.jpg',
   },
   // ── case-10 ───────────────────────────────────────────────────────────────
   {
@@ -220,7 +224,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-20T14:10:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-10/thoracic_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-10/thoracic_ap.jpg',
   },
   {
     id: 'upload-22',
@@ -230,7 +234,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-20T14:12:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-10/thoracic_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-10/thoracic_lat.jpg',
   },
   {
     id: 'upload-23',
@@ -240,7 +244,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-20T14:15:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-10/whole_spine_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-10/whole_spine_lat.jpg',
   },
   // ── case-11 ───────────────────────────────────────────────────────────────
   {
@@ -251,7 +255,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-22T10:20:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-11/cervical_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-11/cervical_ap.jpg',
   },
   // ── case-12 ───────────────────────────────────────────────────────────────
   {
@@ -262,7 +266,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-24T11:35:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-12/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-12/lumbar_ap.jpg',
   },
   {
     id: 'upload-26',
@@ -272,7 +276,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-24T11:38:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-12/whole_spine_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-12/whole_spine_ap.jpg',
   },
   // ── case-13 ───────────────────────────────────────────────────────────────
   {
@@ -283,7 +287,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-26T09:05:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-13/cervical_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-13/cervical_ap.jpg',
   },
   {
     id: 'upload-28',
@@ -293,7 +297,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-26T09:07:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-13/cervical_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-13/cervical_lat.jpg',
   },
   {
     id: 'upload-29',
@@ -303,7 +307,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-26T09:10:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-13/thoracic_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-13/thoracic_ap.jpg',
   },
   // ── case-14 ───────────────────────────────────────────────────────────────
   {
@@ -314,7 +318,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-28T13:50:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-14/lumbosacral_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-14/lumbosacral_ap.jpg',
   },
   {
     id: 'upload-31',
@@ -324,7 +328,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-02-28T13:53:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-14/whole_spine_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-14/whole_spine_ap.jpg',
   },
   // ── case-15 ───────────────────────────────────────────────────────────────
   {
@@ -335,7 +339,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-01T08:35:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-15/whole_spine_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-15/whole_spine_lat.jpg',
   },
   // ── case-16 ───────────────────────────────────────────────────────────────
   {
@@ -346,7 +350,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-03T07:10:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-16/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-16/lumbar_ap.jpg',
   },
   {
     id: 'upload-34',
@@ -356,7 +360,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-03T07:12:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-16/lumbar_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-16/lumbar_lat.jpg',
   },
   {
     id: 'upload-35',
@@ -366,7 +370,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-03T07:15:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-16/lumbosacral_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-16/lumbosacral_lat.jpg',
   },
   // ── case-17 ───────────────────────────────────────────────────────────────
   {
@@ -377,7 +381,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-05T11:05:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-17/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-17/lumbar_ap.jpg',
   },
   {
     id: 'upload-37',
@@ -387,7 +391,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-05T11:07:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-17/lumbosacral_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-17/lumbosacral_lat.jpg',
   },
   // ── case-18 ───────────────────────────────────────────────────────────────
   {
@@ -398,7 +402,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-07T09:20:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-18/thoracic_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-18/thoracic_ap.jpg',
   },
   {
     id: 'upload-39',
@@ -408,7 +412,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-07T09:23:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-18/thoracic_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-18/thoracic_lat.jpg',
   },
   // ── case-19 ───────────────────────────────────────────────────────────────
   {
@@ -419,7 +423,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-10T14:05:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-19/whole_spine_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-19/whole_spine_ap.jpg',
   },
   {
     id: 'upload-41',
@@ -429,7 +433,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-10T14:07:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-19/whole_spine_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-19/whole_spine_lat.jpg',
   },
   {
     id: 'upload-42',
@@ -439,7 +443,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-10T14:10:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-19/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-19/lumbar_ap.jpg',
   },
   // ── case-20 ───────────────────────────────────────────────────────────────
   {
@@ -450,7 +454,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-12T10:35:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-20/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-20/lumbar_ap.jpg',
   },
   {
     id: 'upload-44',
@@ -460,7 +464,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-12T10:38:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-20/whole_spine_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-20/whole_spine_ap.jpg',
   },
   // ── case-21 ───────────────────────────────────────────────────────────────
   {
@@ -471,7 +475,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-14T08:50:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-21/cervical_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-21/cervical_lat.jpg',
   },
   // ── case-22 ───────────────────────────────────────────────────────────────
   {
@@ -482,7 +486,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-16T11:05:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-22/thoracic_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-22/thoracic_ap.jpg',
   },
   {
     id: 'upload-47',
@@ -492,7 +496,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-16T11:07:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-22/thoracic_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-22/thoracic_lat.jpg',
   },
   {
     id: 'upload-48',
@@ -502,7 +506,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-16T11:10:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-22/whole_spine_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-22/whole_spine_ap.jpg',
   },
   // ── case-23 ───────────────────────────────────────────────────────────────
   {
@@ -513,7 +517,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-19T09:35:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-23/lumbosacral_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-23/lumbosacral_ap.jpg',
   },
   {
     id: 'upload-50',
@@ -523,7 +527,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-19T09:37:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-23/lumbosacral_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-23/lumbosacral_lat.jpg',
   },
   // ── case-24 ───────────────────────────────────────────────────────────────
   {
@@ -534,7 +538,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-22T13:05:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-24/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-24/lumbar_ap.jpg',
   },
   {
     id: 'upload-52',
@@ -544,7 +548,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-22T13:07:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-24/lumbar_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-24/lumbar_lat.jpg',
   },
   // ── case-25 ───────────────────────────────────────────────────────────────
   {
@@ -555,7 +559,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-25T10:05:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-25/lumbar_ap.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-25/lumbar_ap.jpg',
   },
   {
     id: 'upload-54',
@@ -565,7 +569,7 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-25T10:07:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-25/lumbar_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-25/lumbar_lat.jpg',
   },
   {
     id: 'upload-55',
@@ -575,6 +579,6 @@ export const mockUploads: UploadOut[] = [
     file_type: 'image/jpeg',
     status: 'ready',
     uploaded_at: '2024-03-25T10:10:00Z',
-    presigned_get_url: 'https://mock-s3.spinexr.local/uploads/case-25/whole_spine_lat.jpg',
+    preview_url: 'https://mock-s3.spinexr.local/uploads/case-25/whole_spine_lat.jpg',
   },
 ];
