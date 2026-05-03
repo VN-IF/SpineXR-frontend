@@ -8,12 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import type { InferenceRunSummary, UploadOut } from '@/types/api';
 
-function isImagePreviewable(upload: UploadOut): boolean {
-  if (!upload.preview_url) return false;
-  const t = upload.file_type.toLowerCase();
-  return t.includes('jpeg') || t.includes('jpg') || t.includes('png');
-}
-
 function StatusBadge({ run }: { run: InferenceRunSummary | null }) {
   if (!run) return <Badge variant="neutral">Not analyzed</Badge>;
 
@@ -52,7 +46,7 @@ interface UploadRowProps {
 
 export function UploadRow({ upload, caseId, retrying, onRetry }: UploadRowProps) {
   const run = upload.latest_run;
-  const previewable = isImagePreviewable(upload);
+  const previewable = !!upload.preview_url;
   const canRetry = run?.status === 'failed' || run?.status === 'rejected';
   const canView = run !== null;
 
