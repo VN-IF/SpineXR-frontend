@@ -14,9 +14,10 @@ type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 interface CaseNotesEditorProps {
   caseId: string;
   initialNotes: string | null;
+  onSaved?: (notes: string) => void;
 }
 
-export function CaseNotesEditor({ caseId, initialNotes }: CaseNotesEditorProps) {
+export function CaseNotesEditor({ caseId, initialNotes, onSaved }: CaseNotesEditorProps) {
   const [value, setValue] = useState(initialNotes ?? '');
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
@@ -30,14 +31,19 @@ export function CaseNotesEditor({ caseId, initialNotes }: CaseNotesEditorProps) 
   // call setState (avoids the React unmounted-update warning).
   const aliveRef = useRef(true);
 
-  // Reset state if the parent swaps cases (mounts a fresh editor).
+  // Reset state if the parent swaps cases or pushes external notes changes.
+  // Skip when the incoming value already matches what we just saved, otherwise
+  // our own onSaved callback would round-trip and overwrite the 'saved' badge.
   useEffect(() => {
-    setValue(initialNotes ?? '');
-    lastSavedRef.current = initialNotes ?? '';
+    const incoming = initialNotes ?? '';
+    if (incoming === lastSavedRef.current) return;
+    setValue(incoming);
+    lastSavedRef.current = incoming;
     setSaveState('idle');
   }, [initialNotes, caseId]);
 
   useEffect(() => {
+    aliveRef.current = true;
     return () => {
       aliveRef.current = false;
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -67,6 +73,7 @@ export function CaseNotesEditor({ caseId, initialNotes }: CaseNotesEditorProps) 
       await casesApi.updateCase(caseId, { notes: next });
       if (!aliveRef.current) return;
       lastSavedRef.current = next;
+      onSaved?.(next);
       setSaveState('saved');
       savedHideRef.current = setTimeout(() => {
         if (aliveRef.current) setSaveState('idle');
@@ -85,9 +92,13 @@ export function CaseNotesEditor({ caseId, initialNotes }: CaseNotesEditorProps) 
     if (next === lastSavedRef.current) {
       // Reverted to last saved value — cancel any pending save.
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (savedHideRef.current) clearTimeout(savedHideRef.current);
       setSaveState('idle');
       return;
     }
+    // Cancel any pending "Saved → idle" fade from a previous save so it
+    // cannot fire mid-typing and flash the idle hint over our 'saving' state.
+    if (savedHideRef.current) clearTimeout(savedHideRef.current);
     setSaveState('saving');
     scheduleSave(next);
   }

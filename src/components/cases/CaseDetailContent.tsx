@@ -271,7 +271,15 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
           },
           {
             label: 'Doctor notes',
-            content: <CaseNotesEditor caseId={caseId} initialNotes={caseRow.notes} />,
+            content: (
+              <CaseNotesEditor
+                caseId={caseId}
+                initialNotes={caseRow.notes}
+                onSaved={(notes) =>
+                  setCaseRow((prev) => (prev ? { ...prev, notes } : prev))
+                }
+              />
+            ),
           },
         ]}
       />

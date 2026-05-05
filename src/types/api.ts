@@ -40,13 +40,12 @@ export interface CaseOut {
 }
 
 export interface CaseCreate {
-  patient_code?: string;
-  notes?: string;
+  patient_code: string;
+  notes?: string | null;
 }
 
 export interface CaseUpdate {
-  patient_code?: string;
-  notes?: string;
+  notes?: string | null;
 }
 
 // ── Uploads ───────────────────────────────────────────────────────────────────
