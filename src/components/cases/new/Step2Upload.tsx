@@ -33,16 +33,17 @@ export function Step2Upload({ ensureCaseId, onBack, onAllUploaded }: Step2Props)
   const [resolvedCaseId, setResolvedCaseId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const itemsRef = useRef(items);
+  useEffect(() => { itemsRef.current = items; }, [items]);
 
   // Revoke object URLs on unmount to avoid leaks.
   useEffect(() => {
     return () => {
-      for (const it of items) {
+      for (const it of itemsRef.current) {
         if (it.previewUrl) URL.revokeObjectURL(it.previewUrl);
       }
       abortRef.current?.abort();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Browser-level navigation guard while upload is in flight.

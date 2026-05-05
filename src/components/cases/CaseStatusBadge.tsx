@@ -3,9 +3,11 @@
 import { Badge } from '@/components/ui/badge';
 import type { CaseOut, UploadOut } from '@/types/api';
 
-export type DerivedCaseStatus = 'analyzing' | 'ready' | 'completed';
+export type DerivedCaseStatus = 'empty' | 'analyzing' | 'ready' | 'completed';
 
 export function deriveCaseStatus(caseRow: CaseOut, uploads: UploadOut[]): DerivedCaseStatus {
+  if (uploads.length === 0) return 'empty';
+
   const hasRunning = uploads.some(
     (u) => u.latest_run?.status === 'running' || u.latest_run?.status === 'pending',
   );
@@ -18,6 +20,7 @@ export function deriveCaseStatus(caseRow: CaseOut, uploads: UploadOut[]): Derive
 }
 
 export function CaseStatusBadge({ status }: { status: DerivedCaseStatus }) {
+  if (status === 'empty') return <Badge variant="neutral">No uploads</Badge>;
   if (status === 'analyzing') {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-status-info-light px-2.5 py-0.5 text-xs font-medium text-status-info-text">

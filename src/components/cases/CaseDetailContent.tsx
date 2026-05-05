@@ -107,7 +107,9 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
 
   useEffect(() => {
     if (!hasRunning) return;
-    const id = setInterval(() => void refetchUploads(), POLL_INTERVAL_MS);
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') void refetchUploads();
+    }, POLL_INTERVAL_MS);
     return () => clearInterval(id);
   }, [hasRunning, refetchUploads]);
 
