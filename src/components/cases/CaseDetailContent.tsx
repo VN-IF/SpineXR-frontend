@@ -47,6 +47,9 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
   const aliveRef = useRef(true);
   // Hint for one-shot scroll into the first upload after FE-05 redirect.
   const scrollOnceRef = useRef(cameFromUpload);
+  // Throttle focus-triggered refetches to at most once per 30 s (BE-08 TTL is 15 min).
+  const lastFocusRefetchRef = useRef(0);
+  const FOCUS_REFETCH_THROTTLE_MS = 30_000;
 
   // ── Fetchers ──────────────────────────────────────────────────────────────
 
@@ -64,7 +67,7 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
         setUploads(us);
       } catch (err) {
         if (!aliveRef.current) return;
-        if (axios.isAxiosError(err) && err.response?.status === 404) {
+        if (axios.isAxiosError(err) && (err.response?.status === 404 || err.response?.status === 403)) {
           setNotFound(true);
         } else if (silent) {
           toast.error('Failed to refresh case. Will retry.');
@@ -114,9 +117,11 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
 
   useEffect(() => {
     function onVisible() {
-      if (document.visibilityState === 'visible' && aliveRef.current) {
-        void refetchUploads();
-      }
+      if (document.visibilityState !== 'visible' || !aliveRef.current) return;
+      const now = Date.now();
+      if (now - lastFocusRefetchRef.current < FOCUS_REFETCH_THROTTLE_MS) return;
+      lastFocusRefetchRef.current = now;
+      void refetchUploads();
     }
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
