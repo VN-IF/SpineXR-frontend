@@ -50,12 +50,12 @@ export const casesHandlers = [
 
   http.post(`${BASE}/v1/cases`, async ({ request }) => {
     await delay(400);
-    const body = (await request.json()) as { patient_code?: string; notes?: string };
+    const body = (await request.json()) as { patient_code: string; notes?: string | null };
     const now = new Date().toISOString();
     const newCase: CaseOut = {
       id: `case-${nextId++}`,
       created_by: 'user-1',
-      patient_code: body.patient_code ?? null,
+      patient_code: body.patient_code,
       notes: body.notes ?? null,
       status: 'open',
       upload_count: 0,
@@ -66,14 +66,14 @@ export const casesHandlers = [
     return HttpResponse.json(newCase, { status: 201 });
   }),
 
-  http.put(`${BASE}/v1/cases/:id`, async ({ params, request }) => {
+  http.patch(`${BASE}/v1/cases/:id`, async ({ params, request }) => {
     await delay(400);
     const index = casesStore.findIndex((c) => c.id === params.id);
     if (index === -1) return HttpResponse.json({ detail: 'Case not found' }, { status: 404 });
-    const body = (await request.json()) as { patient_code?: string; notes?: string };
+    const body = (await request.json()) as { notes?: string | null };
     casesStore[index] = {
       ...casesStore[index],
-      ...body,
+      notes: body.notes !== undefined ? (body.notes ?? null) : casesStore[index].notes,
       updated_at: new Date().toISOString(),
     };
     return HttpResponse.json(casesStore[index]);

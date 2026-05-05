@@ -40,13 +40,12 @@ export interface CaseOut {
 }
 
 export interface CaseCreate {
-  patient_code?: string;
-  notes?: string;
+  patient_code: string;
+  notes?: string | null;
 }
 
 export interface CaseUpdate {
-  patient_code?: string;
-  notes?: string;
+  notes?: string | null;
 }
 
 // ── Uploads ───────────────────────────────────────────────────────────────────
@@ -59,18 +58,60 @@ export interface UploadOut {
   file_type: string;
   status: string;
   uploaded_at: string;
-  presigned_get_url: string;
+  preview_url: string | null;
+  latest_run: InferenceRunSummary | null;
+}
+
+export interface PresignRequest {
+  filename: string;
+  file_type: string;
 }
 
 export interface PresignResponse {
   upload_id: string;
-  url: string;
+  presigned_url: string;
   fields: Record<string, string>;
+  s3_key: string;
+  expires_in: number;
+}
+
+export interface ConfirmUploadRequest {
+  upload_id: string;
+}
+
+export interface PreviewUrlResponse {
+  preview_url: string;
+  expires_in: number;
+}
+
+export type UploadErrorCode =
+  | 'INVALID_FILE_TYPE'
+  | 'S3_OBJECT_MISSING'
+  | 'UPLOAD_LIMIT_REACHED'
+  | 'RUN_ALREADY_ACTIVE';
+
+export interface UploadError {
+  error_code: UploadErrorCode;
+  message: string;
 }
 
 // ── Inference ─────────────────────────────────────────────────────────────────
 
-export type InferenceStatus = 'pending' | 'running' | 'completed' | 'failed';
+export type InferenceStatus =
+  | 'pending'
+  | 'running'
+  | 'completed'
+  | 'failed'
+  | 'accepted'
+  | 'rejected';
+
+export interface InferenceRunSummary {
+  id: string;
+  status: InferenceStatus;
+  error_message: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+}
 
 export interface InferenceRunOut {
   id: string;
@@ -81,6 +122,13 @@ export interface InferenceRunOut {
   started_at: string | null;
   completed_at: string | null;
   created_at: string;
+}
+
+export type InferenceErrorCode = 'RUN_NOT_RETRYABLE';
+
+export interface InferenceError {
+  error_code: InferenceErrorCode;
+  message: string;
 }
 
 // ── Generic API error ─────────────────────────────────────────────────────────
