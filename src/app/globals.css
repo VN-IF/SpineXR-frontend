@@ -66,6 +66,17 @@
   html {
     scroll-behavior: smooth;
   }
+
+  /* QoL: clickable elements get the pointer cursor by default. */
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  [type='button']:not(:disabled),
+  [type='submit']:not(:disabled),
+  [type='reset']:not(:disabled),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 /* ── Dashboard: skeleton shimmer ─────────────────────────────────────────────── */

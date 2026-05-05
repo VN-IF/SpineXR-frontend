@@ -3,6 +3,7 @@ import type {
   ConfirmUploadRequest,
   PresignRequest,
   PresignResponse,
+  PreviewUrlResponse,
   UploadOut,
 } from '@/types/api';
 
@@ -26,4 +27,8 @@ export function listUploads(caseId: string): Promise<UploadOut[]> {
 
 export function getUpload(uploadId: string): Promise<UploadOut> {
   return get<UploadOut>(`/v1/uploads/${uploadId}`);
+}
+
+export function refreshPreviewUrl(uploadId: string): Promise<PreviewUrlResponse> {
+  return get<PreviewUrlResponse>(`/v1/uploads/${uploadId}/preview-url`);
 }

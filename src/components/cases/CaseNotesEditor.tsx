@@ -7,6 +7,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { casesApi } from '@/lib/api/index';
 
 const SAVE_DEBOUNCE_MS = 2000;
+const SAVED_HINT_TTL_MS = 2500;
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -22,6 +23,8 @@ export function CaseNotesEditor({ caseId, initialNotes }: CaseNotesEditorProps) 
   // Tracks the value on the server so we know whether the next save is needed.
   const lastSavedRef = useRef(initialNotes ?? '');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Auto-fade the "Saved" badge back to idle so it does not linger forever.
+  const savedHideRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inFlightRef = useRef(false);
   // Marks the editor as torn down so a save started before unmount cannot
   // call setState (avoids the React unmounted-update warning).
@@ -38,6 +41,7 @@ export function CaseNotesEditor({ caseId, initialNotes }: CaseNotesEditorProps) 
     return () => {
       aliveRef.current = false;
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (savedHideRef.current) clearTimeout(savedHideRef.current);
     };
   }, []);
 
@@ -58,11 +62,15 @@ export function CaseNotesEditor({ caseId, initialNotes }: CaseNotesEditorProps) 
     }
     inFlightRef.current = true;
     setSaveState('saving');
+    if (savedHideRef.current) clearTimeout(savedHideRef.current);
     try {
       await casesApi.updateCase(caseId, { notes: next });
       if (!aliveRef.current) return;
       lastSavedRef.current = next;
       setSaveState('saved');
+      savedHideRef.current = setTimeout(() => {
+        if (aliveRef.current) setSaveState('idle');
+      }, SAVED_HINT_TTL_MS);
     } catch {
       if (!aliveRef.current) return;
       setSaveState('error');

@@ -108,6 +108,24 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
     return () => clearInterval(id);
   }, [hasRunning, refetchUploads]);
 
+  // ── Refetch on tab focus (preview-URL freshness layer 1) ──────────────────
+  // Idle tabs may have stale presigned URLs (BE-08 expires them at 15 min).
+  // When the user comes back, refetch so <img> tags get freshly-signed URLs.
+
+  useEffect(() => {
+    function onVisible() {
+      if (document.visibilityState === 'visible' && aliveRef.current) {
+        void refetchUploads();
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, [refetchUploads]);
+
   // ── Scroll-into-view after upload redirect ────────────────────────────────
 
   useEffect(() => {
@@ -209,13 +227,16 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
     );
   }
 
-  const canDelete = !!user && caseRow.created_by === user.id;
+  // Owner-or-admin write rule (matches BE-06 authorization model).
+  const canEdit = !!user && (caseRow.created_by === user.id || user.role === 'admin');
+  const canDelete = canEdit;
 
   return (
     <div className="flex flex-col gap-6">
       <CaseHeader
         caseRow={caseRow}
         uploads={uploads}
+        canEdit={canEdit}
         canDelete={canDelete}
         onDelete={() => setConfirmDelete(true)}
         deleting={deleting}

@@ -80,6 +80,11 @@ export interface ConfirmUploadRequest {
   upload_id: string;
 }
 
+export interface PreviewUrlResponse {
+  preview_url: string;
+  expires_in: number;
+}
+
 export type UploadErrorCode =
   | 'INVALID_FILE_TYPE'
   | 'S3_OBJECT_MISSING'

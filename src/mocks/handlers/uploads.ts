@@ -163,4 +163,15 @@ export const uploadsHandlers = [
     if (!found) return HttpResponse.json({ detail: 'Upload not found' }, { status: 404 });
     return HttpResponse.json(withLatestRun(found));
   }),
+
+  // Refresh expired preview URL (BE-08). Returns the same URL for the mock —
+  // a real BE would re-sign with a fresh expiry.
+  http.get(`${BASE}/v1/uploads/:id/preview-url`, async ({ params }) => {
+    await delay(150);
+    const found = uploadsStore.find((u) => u.id === params.id);
+    if (!found || !found.preview_url) {
+      return HttpResponse.json({ detail: 'Preview not available' }, { status: 404 });
+    }
+    return HttpResponse.json({ preview_url: found.preview_url, expires_in: 900 });
+  }),
 ];

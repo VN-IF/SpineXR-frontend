@@ -1,11 +1,13 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowPathIcon, EyeIcon, PhotoIcon } from '@heroicons/react/20/solid';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { uploadsApi } from '@/lib/api/index';
 import type { InferenceRunSummary, UploadOut } from '@/types/api';
 
 function StatusBadge({ run }: { run: InferenceRunSummary | null }) {
@@ -46,9 +48,34 @@ interface UploadRowProps {
 
 export function UploadRow({ upload, caseId, retrying, onRetry }: UploadRowProps) {
   const run = upload.latest_run;
-  const previewable = !!upload.preview_url;
   const canRetry = run?.status === 'failed' || run?.status === 'rejected';
   const canView = run !== null;
+
+  // Local previewUrl state so we can swap in a freshly-signed URL when the
+  // current one expires (BE-08 TTL = 15 min). Layer 2 of the 3-layer plan.
+  const [previewUrl, setPreviewUrl] = useState<string | null>(upload.preview_url);
+  const [previewBroken, setPreviewBroken] = useState(false);
+  const [refreshingPreview, setRefreshingPreview] = useState(false);
+
+  // When the parent fetches new data, prefer the fresh URL it carries.
+  useEffect(() => {
+    setPreviewUrl(upload.preview_url);
+    setPreviewBroken(false);
+  }, [upload.preview_url]);
+
+  async function handleImageError() {
+    if (refreshingPreview) return;
+    setRefreshingPreview(true);
+    try {
+      const fresh = await uploadsApi.refreshPreviewUrl(upload.id);
+      setPreviewUrl(fresh.preview_url);
+      setPreviewBroken(false);
+    } catch {
+      setPreviewBroken(true);
+    } finally {
+      setRefreshingPreview(false);
+    }
+  }
 
   return (
     <li
@@ -56,14 +83,16 @@ export function UploadRow({ upload, caseId, retrying, onRetry }: UploadRowProps)
       className="flex flex-wrap items-center gap-4 border-b border-slate-100 px-4 py-3 last:border-b-0 sm:px-6"
     >
       <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-50">
-        {previewable ? (
+        {previewUrl && !previewBroken ? (
           <Image
-            src={upload.preview_url!}
+            key={previewUrl}
+            src={previewUrl}
             alt={upload.filename}
             width={64}
             height={64}
             className="h-full w-full object-cover"
             unoptimized
+            onError={() => void handleImageError()}
           />
         ) : (
           <PhotoIcon className="h-8 w-8 text-slate-300" aria-hidden="true" />

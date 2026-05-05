@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { ArrowUpTrayIcon } from '@heroicons/react/20/solid';
+import { ArrowLeftIcon, ArrowUpTrayIcon } from '@heroicons/react/20/solid';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { uploadsApi } from '@/lib/api/index';
@@ -17,14 +17,20 @@ const ACCEPT_EXT = ['.dcm', '.jpg', '.jpeg', '.png'] as const;
 const ACCEPT_REGEX = /\.(dcm|jpe?g|png)$/i;
 
 interface Step2Props {
-  caseId: string;
-  onAllUploaded: () => void;
+  /** Returns the case id, creating the case lazily on the first call. */
+  ensureCaseId: () => Promise<string>;
+  /** If provided, renders a Back button until the case has been created. */
+  onBack?: () => void;
+  onAllUploaded: (caseId: string) => void;
 }
 
-export function Step2Upload({ caseId, onAllUploaded }: Step2Props) {
+export function Step2Upload({ ensureCaseId, onBack, onAllUploaded }: Step2Props) {
   const [items, setItems] = useState<UploadItem[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [running, setRunning] = useState(false);
+  // Set the moment the case is committed to the DB. After that, going Back
+  // would orphan the case, so the Back button is hidden.
+  const [resolvedCaseId, setResolvedCaseId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -114,7 +120,7 @@ export function Step2Upload({ caseId, onAllUploaded }: Step2Props) {
     setItems((prev) => prev.map((x) => (x.id === id ? { ...x, ...change } : x)));
   }
 
-  async function uploadOne(item: UploadItem, signal: AbortSignal): Promise<void> {
+  async function uploadOne(caseId: string, item: UploadItem, signal: AbortSignal): Promise<void> {
     patch(item.id, { status: 'presigning', progress: 0, error: null });
     const presign = await uploadsApi.requestPresign(caseId, {
       filename: item.file.name,
@@ -152,7 +158,7 @@ export function Step2Upload({ caseId, onAllUploaded }: Step2Props) {
     if (axios.isCancel(err)) return 'Cancelled';
     if (!axios.isAxiosError(err)) return 'Upload failed';
     if (err.response?.status === 429) {
-      return 'Sending too quickly. Please try again in a moment.';
+      return 'Upload limit reached (10/hour). Please try again later.';
     }
     const code = err.response?.data?.error_code as UploadErrorCode | undefined;
     switch (code) {
@@ -172,25 +178,35 @@ export function Step2Upload({ caseId, onAllUploaded }: Step2Props) {
     if (items.length === 0) return;
 
     const uploadable = items.filter((x) => x.status !== 'done');
-    if (uploadable.length === 0) {
-      onAllUploaded();
+    if (uploadable.length === 0 && resolvedCaseId) {
+      onAllUploaded(resolvedCaseId);
       return;
     }
 
     setRunning(true);
+
+    // Lazily create the case. After this point, going back would orphan it.
+    let caseId: string;
+    try {
+      caseId = await ensureCaseId();
+      setResolvedCaseId(caseId);
+    } catch {
+      setRunning(false);
+      return;
+    }
+
     const controller = new AbortController();
     abortRef.current = controller;
     let allOk = true;
 
     for (const item of uploadable) {
       try {
-        await uploadOne(item, controller.signal);
+        await uploadOne(caseId, item, controller.signal);
       } catch (err) {
         allOk = false;
         const message = describeUploadError(err);
         patch(item.id, { status: 'error', error: message });
         if (axios.isAxiosError(err) && err.response?.status === 429) {
-          // Stop the run on rate-limit so the user can wait + retry.
           break;
         }
       }
@@ -198,13 +214,14 @@ export function Step2Upload({ caseId, onAllUploaded }: Step2Props) {
 
     setRunning(false);
     abortRef.current = null;
-    if (allOk) onAllUploaded();
+    if (allOk) onAllUploaded(caseId);
   }
 
   // ── Render ─────────────────────────────────────────────────────────────
 
   const canStart = items.length > 0 && items.some((x) => x.status !== 'done') && !running;
   const allDone = items.length > 0 && items.every((x) => x.status === 'done');
+  const showBack = !!onBack && !resolvedCaseId && !running;
 
   return (
     <div className="flex flex-col gap-4">
@@ -272,16 +289,28 @@ export function Step2Upload({ caseId, onAllUploaded }: Step2Props) {
         <p className="text-xs text-slate-500">
           {items.length} / {MAX_FILES} files selected
         </p>
-        <Button
-          id="start-analysis-btn"
-          type="button"
-          variant="primary"
-          loading={running}
-          disabled={!canStart && !allDone}
-          onClick={() => void handleStart()}
-        >
-          {allDone ? 'Continue' : 'Start analysis'}
-        </Button>
+        <div className="flex items-center gap-2">
+          {showBack && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onBack}
+              leftIcon={<ArrowLeftIcon className="h-4 w-4" />}
+            >
+              Back
+            </Button>
+          )}
+          <Button
+            id="start-analysis-btn"
+            type="button"
+            variant="primary"
+            loading={running}
+            disabled={!canStart && !allDone}
+            onClick={() => void handleStart()}
+          >
+            {allDone ? 'Continue' : 'Start analysis'}
+          </Button>
+        </div>
       </div>
     </div>
   );
