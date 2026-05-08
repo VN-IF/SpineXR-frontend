@@ -222,7 +222,11 @@ export function Step2Upload({ ensureCaseId, onBack, onAllUploaded }: Step2Props)
 
   const canStart = items.length > 0 && items.some((x) => x.status !== 'done') && !running;
   const allDone = items.length > 0 && items.every((x) => x.status === 'done');
-  const showBack = !!onBack && !resolvedCaseId && !running;
+  // Back is always available except while an upload is actively in flight, so
+  // the user can abandon the wizard at any time — including after a failed
+  // upload. Going back after the case row is created leaves an empty case in
+  // the DB; that is acceptable (and recoverable from the dashboard).
+  const showBack = !!onBack && !running;
 
   return (
     <div className="flex flex-col gap-4">
