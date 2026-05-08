@@ -15,8 +15,10 @@ const pendingPresigns = new Map<
   { caseId: string; filename: string; fileType: string; s3Key: string }
 >();
 
-// S3 keys that have actually received a multipart POST. Confirm rejects unknown.
-const s3Received = new Set<string>();
+// Stores the actual file blob keyed by s3_key. Doubles as the "received"
+// tracker for the confirm step and the source for GET requests so the results
+// page can render the image the user just uploaded.
+const s3Blobs = new Map<string, { blob: Blob; contentType: string }>();
 
 function inferContentType(filename: string): string {
   const lower = filename.toLowerCase();
@@ -77,14 +79,43 @@ export const uploadsHandlers = [
   }),
 
   // ── S3 multipart upload mock ──────────────────────────────────────────────
-  // Reads the `key` field to record which object now exists in the bucket so
-  // the matching /confirm call can succeed.
+  // Captures both the key and the actual file blob so a later GET on the
+  // preview URL can echo it back (otherwise the results viewer has nothing
+  // to draw and shows "Preview unavailable").
   http.post(`${S3_MOCK_HOST}/upload`, async ({ request }) => {
     await delay(400);
     const form = await request.formData();
     const key = form.get('key');
-    if (typeof key === 'string') s3Received.add(key);
+    const file = form.get('file');
+    if (typeof key === 'string' && file instanceof File) {
+      s3Blobs.set(key, {
+        blob: file,
+        contentType: file.type || inferContentType(file.name),
+      });
+    }
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  // ── S3 GET (mock bucket fetch) ────────────────────────────────────────────
+  // Anything under the mock S3 host *except* the /upload endpoint is treated
+  // as a bucket read. Returns the previously captured blob with permissive
+  // CORS so <img crossOrigin="anonymous"> can draw it onto a canvas without
+  // tainting it.
+  http.get(/^https:\/\/mock-s3\.spinexr\.local\/(?!upload$).+/i, async ({ request }) => {
+    const url = new URL(request.url);
+    const key = decodeURIComponent(url.pathname.replace(/^\//, ''));
+    const stored = s3Blobs.get(key);
+    if (!stored) {
+      return new HttpResponse(null, { status: 404 });
+    }
+    return new HttpResponse(stored.blob, {
+      status: 200,
+      headers: {
+        'Content-Type': stored.contentType,
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'no-store',
+      },
+    });
   }),
 
   // ── Confirm + trigger inference ──────────────────────────────────────────
@@ -96,7 +127,7 @@ export const uploadsHandlers = [
     if (!pending || pending.caseId !== caseId) {
       return HttpResponse.json({ detail: 'Upload not found' }, { status: 404 });
     }
-    if (!s3Received.has(pending.s3Key)) {
+    if (!s3Blobs.has(pending.s3Key)) {
       return HttpResponse.json(
         { error_code: 'S3_OBJECT_MISSING', message: 'Upload to S3 was not completed.' },
         { status: 400 },

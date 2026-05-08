@@ -1,119 +1,154 @@
-import type { InferenceRunOut } from '@/types/api';
+import type { Detection, InferenceRunOut, ResultJson } from '@/types/api';
 
-export interface BoundingBox {
-  label: string;
-  confidence: number;
-  bbox: [number, number, number, number]; // [x, y, w, h]
+const DEFAULT_MODEL = 'yolov8m-spinexr-v0.1';
+const DEFAULT_IMAGE_W = 512;
+const DEFAULT_IMAGE_H = 768;
+
+function box(x1: number, y1: number, x2: number, y2: number) {
+  return { x1, y1, x2, y2 };
 }
 
-export const SPINE_PATHOLOGY_RESULTS: BoundingBox[][] = [
-  // [0] L4-L5 disc herniation
+// 7-class detection sets matching VinDr-SpineXR labels (see FE-06 spec).
+// Coordinates are pixel positions inside a 512x768 reference image.
+export const SPINE_PATHOLOGY_RESULTS: Detection[][] = [
+  // [0] Multi-level disc + osteophytes
   [
-    { label: 'disc_herniation', confidence: 0.92, bbox: [112, 245, 68, 42] },
-    { label: 'disc_herniation', confidence: 0.84, bbox: [115, 298, 65, 40] },
-    { label: 'vertebral_fracture', confidence: 0.61, bbox: [108, 188, 72, 38] },
+    { label: 'Disc space narrowing', confidence: 0.92, bbox: box(180, 280, 320, 330) },
+    { label: 'Disc space narrowing', confidence: 0.84, bbox: box(178, 360, 322, 408) },
+    { label: 'Osteophytes', confidence: 0.61, bbox: box(160, 220, 200, 268) },
   ],
-  // [1] spondylolisthesis + disc
+  // [1] Spondylolysthesis + foraminal stenosis
   [
-    { label: 'spondylolisthesis', confidence: 0.89, bbox: [130, 310, 80, 50] },
-    { label: 'disc_herniation', confidence: 0.76, bbox: [128, 360, 75, 44] },
+    { label: 'Spondylolysthesis', confidence: 0.89, bbox: box(190, 380, 330, 460) },
+    { label: 'Foraminal stenosis', confidence: 0.76, bbox: box(195, 470, 320, 530) },
   ],
-  // [2] vertebral fracture T6
+  // [2] Vertebral collapse (single)
   [
-    { label: 'vertebral_fracture', confidence: 0.94, bbox: [105, 220, 70, 45] },
+    { label: 'Vertebral collapse', confidence: 0.94, bbox: box(170, 250, 320, 320) },
   ],
-  // [3] multi-level disc + spondylolisthesis
+  // [3] Multi-level disc + spondylolisthesis
   [
-    { label: 'disc_herniation', confidence: 0.88, bbox: [118, 270, 66, 41] },
-    { label: 'spondylolisthesis', confidence: 0.72, bbox: [122, 330, 78, 48] },
-    { label: 'disc_herniation', confidence: 0.65, bbox: [116, 315, 64, 39] },
+    { label: 'Disc space narrowing', confidence: 0.88, bbox: box(180, 320, 320, 380) },
+    { label: 'Spondylolysthesis', confidence: 0.72, bbox: box(185, 400, 325, 480) },
+    { label: 'Disc space narrowing', confidence: 0.65, bbox: box(178, 400, 322, 450) },
   ],
-  // [4] post-laminectomy hardware
+  // [4] Surgical implant + disc narrowing
   [
-    { label: 'hardware_present', confidence: 0.97, bbox: [110, 280, 74, 55] },
-    { label: 'disc_herniation', confidence: 0.58, bbox: [114, 340, 68, 40] },
+    { label: 'Surgical implant', confidence: 0.97, bbox: box(170, 330, 330, 430) },
+    { label: 'Disc space narrowing', confidence: 0.58, bbox: box(180, 440, 322, 490) },
   ],
-  // [5] ankylosing spondylitis bamboo spine
+  // [5] Diffuse osteophytes
   [
-    { label: 'ankylosis', confidence: 0.91, bbox: [100, 150, 90, 300] },
-    { label: 'sacroiliac_fusion', confidence: 0.87, bbox: [95, 460, 100, 60] },
+    { label: 'Osteophytes', confidence: 0.91, bbox: box(150, 200, 200, 600) },
+    { label: 'Other lesions', confidence: 0.87, bbox: box(150, 580, 360, 670) },
   ],
-  // [6] lumbar disc protrusion L5-S1
+  // [6] Foraminal stenosis L5-S1
   [
-    { label: 'disc_herniation', confidence: 0.96, bbox: [120, 380, 70, 45] },
-    { label: 'spinal_stenosis', confidence: 0.79, bbox: [118, 375, 72, 50] },
+    { label: 'Foraminal stenosis', confidence: 0.96, bbox: box(190, 460, 322, 540) },
+    { label: 'Disc space narrowing', confidence: 0.79, bbox: box(180, 450, 322, 510) },
   ],
-  // [7] retrolisthesis L4
+  // [7] Spondylolysthesis (low confidence)
   [
-    { label: 'retrolisthesis', confidence: 0.83, bbox: [125, 295, 75, 42] },
-    { label: 'disc_herniation', confidence: 0.67, bbox: [122, 340, 70, 38] },
+    { label: 'Spondylolysthesis', confidence: 0.83, bbox: box(190, 360, 330, 432) },
+    { label: 'Disc space narrowing', confidence: 0.42, bbox: box(180, 420, 322, 470) },
   ],
-  // [8] thoracic osteoporotic fractures
+  // [8] Multiple vertebral collapses
   [
-    { label: 'vertebral_fracture', confidence: 0.90, bbox: [108, 195, 68, 40] },
-    { label: 'vertebral_fracture', confidence: 0.85, bbox: [110, 240, 66, 38] },
-    { label: 'osteopenia', confidence: 0.73, bbox: [95, 140, 95, 350] },
+    { label: 'Vertebral collapse', confidence: 0.90, bbox: box(170, 230, 320, 290) },
+    { label: 'Vertebral collapse', confidence: 0.85, bbox: box(170, 300, 320, 358) },
+    { label: 'Other lesions', confidence: 0.43, bbox: box(140, 180, 360, 600) },
   ],
-  // [9] degenerative scoliosis
+  // [9] Severe degeneration
   [
-    { label: 'scoliosis', confidence: 0.93, bbox: [80, 160, 120, 320] },
-    { label: 'lateral_listhesis', confidence: 0.78, bbox: [115, 290, 72, 44] },
+    { label: 'Other lesions', confidence: 0.93, bbox: box(120, 180, 380, 620) },
+    { label: 'Disc space narrowing', confidence: 0.78, bbox: box(180, 350, 322, 410) },
   ],
-  // [10] metastatic lesion T8
+  // [10] Mixed lesions
   [
-    { label: 'lytic_lesion', confidence: 0.88, bbox: [106, 230, 72, 46] },
-    { label: 'vertebral_fracture', confidence: 0.71, bbox: [108, 225, 70, 50] },
+    { label: 'Other lesions', confidence: 0.88, bbox: box(165, 290, 320, 370) },
+    { label: 'Vertebral collapse', confidence: 0.71, bbox: box(170, 280, 320, 360) },
   ],
-  // [11] failed back surgery re-herniation
+  // [11] Failed back surgery
   [
-    { label: 'disc_herniation', confidence: 0.90, bbox: [119, 360, 68, 44] },
-    { label: 'hardware_present', confidence: 0.95, bbox: [112, 290, 75, 58] },
-    { label: 'scar_tissue', confidence: 0.62, bbox: [116, 350, 65, 40] },
+    { label: 'Disc space narrowing', confidence: 0.90, bbox: box(180, 440, 320, 500) },
+    { label: 'Surgical implant', confidence: 0.95, bbox: box(170, 340, 330, 440) },
+    { label: 'Other lesions', confidence: 0.62, bbox: box(180, 430, 320, 490) },
   ],
 ];
 
+function makeResult(detections: Detection[], inferenceMs = 850): ResultJson {
+  return {
+    model_version: DEFAULT_MODEL,
+    inference_time_ms: inferenceMs,
+    image_width: DEFAULT_IMAGE_W,
+    image_height: DEFAULT_IMAGE_H,
+    detections,
+  };
+}
+
 export const mockInferenceRuns: InferenceRunOut[] = [
-  // ── Original runs ─────────────────────────────────────────────────────────
+  // ── Case-1 / upload-1 — multi-run history ─────────────────────────────────
   {
     id: 'run-1',
     upload_id: 'upload-1',
-    status: 'accepted',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[0] },
+    status: 'rejected',
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[7], 920),
     error_message: null,
     started_at: '2024-02-01T09:10:00Z',
     completed_at: '2024-02-01T09:10:45Z',
     created_at: '2024-02-01T09:10:00Z',
   },
   {
+    id: 'run-1b',
+    upload_id: 'upload-1',
+    status: 'failed',
+    result_json: null,
+    error_message: 'Model timeout after 30s',
+    started_at: '2024-02-01T09:12:00Z',
+    completed_at: '2024-02-01T09:12:30Z',
+    created_at: '2024-02-01T09:12:00Z',
+  },
+  {
+    id: 'run-1c',
+    upload_id: 'upload-1',
+    status: 'accepted',
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[0], 740),
+    error_message: null,
+    started_at: '2024-02-01T09:15:00Z',
+    completed_at: '2024-02-01T09:15:48Z',
+    created_at: '2024-02-01T09:15:00Z',
+  },
+
+  // ── upload-3 ──────────────────────────────────────────────────────────────
+  {
     id: 'run-2',
     upload_id: 'upload-3',
     status: 'accepted',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[1] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[1]),
     error_message: null,
     started_at: '2024-02-03T10:40:00Z',
     completed_at: '2024-02-03T10:41:10Z',
     created_at: '2024-02-03T10:40:00Z',
   },
 
-  // ── Extended runs ─────────────────────────────────────────────────────────
-
-  // case-3 (completed) — upload-6
+  // ── case-3 (completed) — upload-6 ─────────────────────────────────────────
   {
     id: 'run-3',
     upload_id: 'upload-6',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[2] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[2]),
     error_message: null,
     started_at: '2024-02-06T08:05:00Z',
     completed_at: '2024-02-06T08:05:52Z',
     created_at: '2024-02-06T08:05:00Z',
   },
-  // case-5 (completed) — upload-10, upload-11
+
+  // ── case-5 — upload-10, upload-11 ─────────────────────────────────────────
   {
     id: 'run-4',
     upload_id: 'upload-10',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[3] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[3]),
     error_message: null,
     started_at: '2024-02-10T10:00:00Z',
     completed_at: '2024-02-10T10:01:05Z',
@@ -123,18 +158,19 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-5',
     upload_id: 'upload-11',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[1] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[1]),
     error_message: null,
     started_at: '2024-02-10T10:03:00Z',
     completed_at: '2024-02-10T10:03:48Z',
     created_at: '2024-02-10T10:03:00Z',
   },
-  // case-7 (completed) — upload-15, upload-16
+
+  // ── case-7 — upload-15, upload-16 ─────────────────────────────────────────
   {
     id: 'run-6',
     upload_id: 'upload-15',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[9] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[9]),
     error_message: null,
     started_at: '2024-02-14T09:00:00Z',
     completed_at: '2024-02-14T09:01:10Z',
@@ -144,18 +180,19 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-7',
     upload_id: 'upload-16',
     status: 'rejected',
-    result_json: { detections: [] },
+    result_json: makeResult([]),
     error_message: null,
     started_at: '2024-02-14T09:03:00Z',
     completed_at: '2024-02-14T09:03:55Z',
     created_at: '2024-02-14T09:03:00Z',
   },
-  // case-10 (completed) — upload-21, upload-22
+
+  // ── case-10 — upload-21, upload-22 ────────────────────────────────────────
   {
     id: 'run-8',
     upload_id: 'upload-21',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[2] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[2]),
     error_message: null,
     started_at: '2024-02-21T09:05:00Z',
     completed_at: '2024-02-21T09:05:58Z',
@@ -165,13 +202,14 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-9',
     upload_id: 'upload-22',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[8] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[8]),
     error_message: null,
     started_at: '2024-02-21T09:07:00Z',
     completed_at: '2024-02-21T09:07:44Z',
     created_at: '2024-02-21T09:07:00Z',
   },
-  // case-12 (completed) — upload-25 (failed), upload-26
+
+  // ── case-12 — upload-25 (failed), upload-26 ───────────────────────────────
   {
     id: 'run-10',
     upload_id: 'upload-25',
@@ -186,18 +224,19 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-11',
     upload_id: 'upload-26',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[4] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[4]),
     error_message: null,
     started_at: '2024-02-25T08:40:00Z',
     completed_at: '2024-02-25T08:40:52Z',
     created_at: '2024-02-25T08:40:00Z',
   },
-  // case-14 (completed) — upload-30, upload-31
+
+  // ── case-14 — upload-30, upload-31 ────────────────────────────────────────
   {
     id: 'run-12',
     upload_id: 'upload-30',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[5] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[5]),
     error_message: null,
     started_at: '2024-02-29T10:05:00Z',
     completed_at: '2024-02-29T10:06:00Z',
@@ -207,18 +246,19 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-13',
     upload_id: 'upload-31',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[5] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[5]),
     error_message: null,
     started_at: '2024-02-29T10:08:00Z',
     completed_at: '2024-02-29T10:08:55Z',
     created_at: '2024-02-29T10:08:00Z',
   },
-  // case-16 (completed) — upload-33, upload-34
+
+  // ── case-16 — upload-33, upload-34 ────────────────────────────────────────
   {
     id: 'run-14',
     upload_id: 'upload-33',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[6] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[6]),
     error_message: null,
     started_at: '2024-03-03T15:05:00Z',
     completed_at: '2024-03-03T15:05:48Z',
@@ -228,18 +268,19 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-15',
     upload_id: 'upload-34',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[6] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[6]),
     error_message: null,
     started_at: '2024-03-03T15:07:00Z',
     completed_at: '2024-03-03T15:07:50Z',
     created_at: '2024-03-03T15:07:00Z',
   },
-  // case-18 (completed) — upload-38, upload-39
+
+  // ── case-18 — upload-38, upload-39 ────────────────────────────────────────
   {
     id: 'run-16',
     upload_id: 'upload-38',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[8] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[8]),
     error_message: null,
     started_at: '2024-03-08T08:05:00Z',
     completed_at: '2024-03-08T08:05:58Z',
@@ -249,18 +290,19 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-17',
     upload_id: 'upload-39',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[2] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[2]),
     error_message: null,
     started_at: '2024-03-08T08:08:00Z',
     completed_at: '2024-03-08T08:08:44Z',
     created_at: '2024-03-08T08:08:00Z',
   },
-  // case-20 (completed) — upload-43, upload-44
+
+  // ── case-20 — upload-43, upload-44 ────────────────────────────────────────
   {
     id: 'run-18',
     upload_id: 'upload-43',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[9] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[9]),
     error_message: null,
     started_at: '2024-03-13T09:05:00Z',
     completed_at: '2024-03-13T09:05:55Z',
@@ -276,12 +318,13 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     completed_at: '2024-03-13T09:09:00Z',
     created_at: '2024-03-13T09:08:00Z',
   },
-  // case-22 (completed) — upload-46, upload-47, upload-48
+
+  // ── case-22 — upload-46, upload-47, upload-48 ────────────────────────────
   {
     id: 'run-20',
     upload_id: 'upload-46',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[10] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[10]),
     error_message: null,
     started_at: '2024-03-17T10:05:00Z',
     completed_at: '2024-03-17T10:06:02Z',
@@ -291,7 +334,7 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-21',
     upload_id: 'upload-47',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[10] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[10]),
     error_message: null,
     started_at: '2024-03-17T10:08:00Z',
     completed_at: '2024-03-17T10:08:58Z',
@@ -301,18 +344,19 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-22',
     upload_id: 'upload-48',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[2] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[2]),
     error_message: null,
     started_at: '2024-03-17T10:10:00Z',
     completed_at: '2024-03-17T10:10:50Z',
     created_at: '2024-03-17T10:10:00Z',
   },
-  // case-24 (completed) — upload-51, upload-52
+
+  // ── case-24 — upload-51, upload-52 ────────────────────────────────────────
   {
     id: 'run-23',
     upload_id: 'upload-51',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[11] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[11]),
     error_message: null,
     started_at: '2024-03-23T08:35:00Z',
     completed_at: '2024-03-23T08:35:55Z',
@@ -322,7 +366,7 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     id: 'run-24',
     upload_id: 'upload-52',
     status: 'completed',
-    result_json: { detections: SPINE_PATHOLOGY_RESULTS[7] },
+    result_json: makeResult(SPINE_PATHOLOGY_RESULTS[7]),
     error_message: null,
     started_at: '2024-03-23T08:38:00Z',
     completed_at: '2024-03-23T08:38:48Z',
@@ -330,7 +374,6 @@ export const mockInferenceRuns: InferenceRunOut[] = [
   },
 
   // ── In-flight runs for polling demo ───────────────────────────────────────
-  // case-1 (open) — upload-2 still being analyzed
   {
     id: 'run-25',
     upload_id: 'upload-2',
@@ -341,7 +384,6 @@ export const mockInferenceRuns: InferenceRunOut[] = [
     completed_at: null,
     created_at: '2024-04-01T08:00:00Z',
   },
-  // case-9 (open) — both uploads still being analyzed
   {
     id: 'run-26',
     upload_id: 'upload-19',

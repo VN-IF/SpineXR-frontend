@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import axios from 'axios';
 import { ArrowPathIcon } from '@heroicons/react/20/solid';
@@ -38,7 +37,6 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
   const [caseRow, setCaseRow] = useState<CaseOut | null>(null);
   const [uploads, setUploads] = useState<UploadOut[]>([]);
   const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retryingRunId, setRetryingRunId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -67,12 +65,10 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
         setUploads(us);
       } catch (err) {
         if (!aliveRef.current) return;
-        if (axios.isAxiosError(err) && (err.response?.status === 404 || err.response?.status === 403)) {
-          setNotFound(true);
-        } else if (silent) {
+        if (silent) {
           toast.error('Failed to refresh case. Will retry.');
         } else {
-          setError('Failed to load case.');
+          router.replace('/dashboard');
         }
       } finally {
         if (aliveRef.current && !silent) setLoading(false);
@@ -197,30 +193,6 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  if (notFound) {
-    return (
-      <Card className="flex flex-col items-center gap-4 py-16 text-center">
-        <h2 className="text-lg font-semibold text-slate-900">Case not found</h2>
-        <p className="max-w-md text-sm text-slate-500">
-          The case does not exist or you do not have permission to view it.
-        </p>
-        <Link href="/dashboard">
-          <Button variant="primary" size="sm">
-            Back to dashboard
-          </Button>
-        </Link>
-      </Card>
-    );
-  }
-
-  if (loading || !caseRow) {
-    return (
-      <Card className="flex items-center justify-center py-16">
-        <Spinner size="lg" />
-      </Card>
-    );
-  }
-
   if (error) {
     return (
       <div className="flex flex-col gap-3">
@@ -231,6 +203,14 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
           Retry
         </Button>
       </div>
+    );
+  }
+
+  if (loading || !caseRow) {
+    return (
+      <Card className="flex items-center justify-center py-16">
+        <Spinner size="lg" />
+      </Card>
     );
   }
 

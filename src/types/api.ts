@@ -113,18 +113,43 @@ export interface InferenceRunSummary {
   completed_at: string | null;
 }
 
+export interface BBox {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export interface Detection {
+  label: string;
+  confidence: number;
+  bbox: BBox;
+}
+
+export interface ResultJson {
+  model_version: string;
+  inference_time_ms: number;
+  image_width: number;
+  image_height: number;
+  detections: Detection[];
+}
+
 export interface InferenceRunOut {
   id: string;
   upload_id: string;
   status: InferenceStatus;
-  result_json: unknown | null;
+  result_json: ResultJson | null;
   error_message: string | null;
   started_at: string | null;
   completed_at: string | null;
   created_at: string;
 }
 
-export type InferenceErrorCode = 'RUN_NOT_RETRYABLE';
+export type InferenceErrorCode =
+  | 'RUN_NOT_RETRYABLE'
+  | 'RUN_NOT_ACCEPTABLE'
+  | 'RUN_NOT_REJECTABLE'
+  | 'RUN_ALREADY_ACTIVE';
 
 export interface InferenceError {
   error_code: InferenceErrorCode;

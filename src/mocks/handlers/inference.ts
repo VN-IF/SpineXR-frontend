@@ -6,8 +6,12 @@ import { delay } from '../delay';
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
 
-// Tracks how many times a polling endpoint has been hit per run, to advance
-// pending → running → completed without needing a real worker.
+const DEFAULT_MODEL = 'yolov8m-spinexr-v0.1';
+const DEFAULT_IMAGE_W = 512;
+const DEFAULT_IMAGE_H = 768;
+
+// Tracks how many times the run-detail polling endpoint has been hit per run,
+// so pending → running → completed advances without a real worker.
 const pollCounts = new Map<string, number>();
 
 function makeRun(uploadId: string): InferenceRunOut {
@@ -29,34 +33,37 @@ function makeRun(uploadId: string): InferenceRunOut {
 }
 
 export const inferenceHandlers = [
-  http.post(`${BASE}/v1/uploads/:uploadId/inference`, async ({ params }) => {
-    await delay(400);
-    const run = makeRun(params.uploadId as string);
-    return HttpResponse.json(run, { status: 201 });
-  }),
-
-  http.get(`${BASE}/v1/uploads/:uploadId/inference`, async ({ params }) => {
-    await delay(300);
-    const runs = runsStore.filter((r) => r.upload_id === params.uploadId);
+  // ── List runs for an upload (footer history) ──────────────────────────────
+  // Spec: backend returns newest-first (`created_at desc`); FE reverses.
+  http.get(`${BASE}/v1/uploads/:uploadId/runs`, async ({ params }) => {
+    await delay(250);
+    const runs = runsStore
+      .filter((r) => r.upload_id === params.uploadId)
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
     return HttpResponse.json(runs);
   }),
 
-  // Polling endpoint — each call advances the state machine:
-  //   call 1 → running (worker just picked it up)
-  //   call 2+ → completed (results ready)
-  http.get(`${BASE}/v1/inference/:runId`, async ({ params }) => {
-    await delay(800);
+  // ── Get single run (used for detail + polling) ────────────────────────────
+  // Each call advances pending → running → completed for runs that started
+  // life as pending (i.e. have an entry in pollCounts).
+  http.get(`${BASE}/v1/runs/:runId`, async ({ params }) => {
+    await delay(400);
     const runId = params.runId as string;
     const index = runsStore.findIndex((r) => r.id === runId);
     if (index === -1) return HttpResponse.json({ detail: 'Run not found' }, { status: 404 });
 
+    const run = runsStore[index];
+
+    // Terminal runs are immutable — return as-is.
+    if (run.status !== 'pending' && run.status !== 'running') {
+      return HttpResponse.json(run);
+    }
+
     const callCount = (pollCounts.get(runId) ?? 0) + 1;
     pollCounts.set(runId, callCount);
-
-    const run = runsStore[index];
     const now = new Date().toISOString();
 
-    if (callCount === 1) {
+    if (run.status === 'pending' && callCount === 1) {
       const updated: InferenceRunOut = { ...run, status: 'running', started_at: now };
       runsStore[index] = updated;
       return HttpResponse.json(updated);
@@ -68,14 +75,51 @@ export const inferenceHandlers = [
       status: 'completed',
       started_at: run.started_at ?? now,
       completed_at: now,
-      result_json: { detections: detectionSet },
+      result_json: {
+        model_version: DEFAULT_MODEL,
+        inference_time_ms: 800 + (index % 5) * 60,
+        image_width: DEFAULT_IMAGE_W,
+        image_height: DEFAULT_IMAGE_H,
+        detections: detectionSet,
+      },
     };
     runsStore[index] = completed;
     return HttpResponse.json(completed);
   }),
 
-  // Retry: only allowed for runs in a terminal failure state. Creates a new
-  // run for the same upload, leaves the old run untouched.
+  // ── Accept (only allowed for `completed` runs) ────────────────────────────
+  http.post(`${BASE}/v1/runs/:runId/accept`, async ({ params }) => {
+    await delay(300);
+    const runId = params.runId as string;
+    const idx = runsStore.findIndex((r) => r.id === runId);
+    if (idx === -1) return HttpResponse.json({ detail: 'Run not found' }, { status: 404 });
+    if (runsStore[idx].status !== 'completed') {
+      return HttpResponse.json(
+        { error_code: 'RUN_NOT_ACCEPTABLE', message: 'Only completed runs can be accepted.' },
+        { status: 400 },
+      );
+    }
+    runsStore[idx] = { ...runsStore[idx], status: 'accepted' };
+    return HttpResponse.json(runsStore[idx]);
+  }),
+
+  // ── Reject (only allowed for `completed` runs) ────────────────────────────
+  http.post(`${BASE}/v1/runs/:runId/reject`, async ({ params }) => {
+    await delay(300);
+    const runId = params.runId as string;
+    const idx = runsStore.findIndex((r) => r.id === runId);
+    if (idx === -1) return HttpResponse.json({ detail: 'Run not found' }, { status: 404 });
+    if (runsStore[idx].status !== 'completed') {
+      return HttpResponse.json(
+        { error_code: 'RUN_NOT_REJECTABLE', message: 'Only completed runs can be rejected.' },
+        { status: 400 },
+      );
+    }
+    runsStore[idx] = { ...runsStore[idx], status: 'rejected' };
+    return HttpResponse.json(runsStore[idx]);
+  }),
+
+  // ── Retry (failed/rejected → new running run on same upload) ──────────────
   http.post(`${BASE}/v1/runs/:runId/retry`, async ({ params }) => {
     await delay(400);
     const runId = params.runId as string;
@@ -89,8 +133,19 @@ export const inferenceHandlers = [
       );
     }
 
-    // Make the new run appear "in flight" right away so the next polling
-    // refetch shows the running spinner without waiting for an extra tick.
+    const activeOnUpload = runsStore.some(
+      (r) =>
+        r.upload_id === original.upload_id &&
+        (r.status === 'pending' || r.status === 'running'),
+    );
+    if (activeOnUpload) {
+      return HttpResponse.json(
+        { error_code: 'RUN_ALREADY_ACTIVE', message: 'An inference run is already in progress.' },
+        { status: 400 },
+      );
+    }
+
+    // New run starts in `running` so the spinner shows immediately on next poll.
     const newRun = makeRun(original.upload_id);
     const idx = runsStore.findIndex((r) => r.id === newRun.id);
     runsStore[idx] = { ...newRun, status: 'running', started_at: new Date().toISOString() };
