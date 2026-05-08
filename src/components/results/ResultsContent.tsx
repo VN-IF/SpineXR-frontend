@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { ArrowLeftIcon, BellAlertIcon } from '@heroicons/react/20/solid';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import { casesApi, inferenceApi, uploadsApi } from '@/lib/api/index';
@@ -52,8 +51,6 @@ export function ResultsContent({ caseId, uploadId }: ResultsContentProps) {
   const [selectedDetectionIndex, setSelectedDetectionIndex] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   // Toast-like banner shown when latest run completes while user is viewing an older run.
   const [newRunReady, setNewRunReady] = useState<string | null>(null);
@@ -68,7 +65,6 @@ export function ResultsContent({ caseId, uploadId }: ResultsContentProps) {
   // ── Initial load ────────────────────────────────────────────────────────────
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const [c, u, r] = await Promise.all([
         casesApi.getCase(caseId),
@@ -79,7 +75,7 @@ export function ResultsContent({ caseId, uploadId }: ResultsContentProps) {
 
       // Defense: ensure the upload truly belongs to this case.
       if (u.case_id !== caseId) {
-        setNotFound(true);
+        router.replace('/dashboard');
         return;
       }
 
@@ -99,12 +95,7 @@ export function ResultsContent({ caseId, uploadId }: ResultsContentProps) {
       }
     } catch (err) {
       if (!aliveRef.current) return;
-      const status = axios.isAxiosError(err) ? err.response?.status : undefined;
-      if (status === 404 || status === 403) {
-        setNotFound(true);
-      } else {
-        setError('Unable to load analysis results.');
-      }
+      router.replace('/dashboard');
     } finally {
       if (aliveRef.current) setLoading(false);
     }
@@ -250,7 +241,9 @@ export function ResultsContent({ caseId, uploadId }: ResultsContentProps) {
     try {
       const newRun = await inferenceApi.retryRun(latest.id);
       if (!aliveRef.current) return;
-      setRuns((prev) => [newRun, ...prev]);
+      const freshRuns = await inferenceApi.listRuns(uploadId);
+      if (!aliveRef.current) return;
+      setRuns(freshRuns);
       setSelectedRun(newRun);
       toast.success('Re-analysis started.');
     } catch (err) {
@@ -270,40 +263,11 @@ export function ResultsContent({ caseId, uploadId }: ResultsContentProps) {
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
-  if (notFound) {
-    return (
-      <Card className="flex flex-col items-center gap-4 py-16 text-center">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Not found or you do not have access
-        </h2>
-        <p className="max-w-md text-sm text-slate-500">
-          This results page cannot be displayed.
-        </p>
-        <Button variant="primary" size="sm" onClick={() => router.replace('/dashboard')}>
-          Back to dashboard
-        </Button>
-      </Card>
-    );
-  }
-
   if (loading || !caseRow || !upload) {
     return (
       <Card className="flex items-center justify-center py-16">
         <Spinner size="lg" />
       </Card>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col gap-3">
-        <div className="rounded-lg border border-status-danger-light bg-status-danger-light px-4 py-3 text-sm text-status-danger-text">
-          {error}
-        </div>
-        <Button variant="secondary" size="sm" onClick={() => void fetchAll()}>
-          Retry
-        </Button>
-      </div>
     );
   }
 

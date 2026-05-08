@@ -12,7 +12,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { uploadsApi } from '@/lib/api/index';
 import type { Detection, ResultJson } from '@/types/api';
-import { labelColor, labelDisplay } from './labels';
+import { labelColor, labelDisplay, uniqueLabels } from './labels';
 import { useImageViewer } from './useImageViewer';
 
 interface ImageViewerProps {
@@ -158,11 +158,15 @@ export function ImageViewer({
     }
 
     // Bbox transform: result_json coordinates are in AI-decode pixels
-    // (image_width × image_height). Fall back to the rendered image's
-    // intrinsic size if the AI didn't include those fields — produces the
-    // right answer when the AI ran on the same pixels we are showing.
-    const refW = resultJson.image_width || img.naturalWidth;
-    const refH = resultJson.image_height || img.naturalHeight;
+    // (image_width × image_height). Skip boxes if the AI didn't include
+    // those fields — we must not fall back to the preview's intrinsic size
+    // because the BE may serve a different resolution than what the AI ran on.
+    const refW = resultJson.image_width;
+    const refH = resultJson.image_height;
+    if (!refW || !refH) {
+      ctx.restore();
+      return;
+    }
     const sx = fittedW / refW;
     const sy = fittedH / refH;
 
@@ -226,8 +230,9 @@ export function ImageViewer({
     const detections = Array.isArray(resultJson.detections) ? resultJson.detections : [];
     if (detections.length === 0) return null;
 
-    const refW = resultJson.image_width || img.naturalWidth;
-    const refH = resultJson.image_height || img.naturalHeight;
+    const refW = resultJson.image_width;
+    const refH = resultJson.image_height;
+    if (!refW || !refH) return null;
     const sx = fittedW / refW;
     const sy = fittedH / refH;
 
@@ -396,6 +401,21 @@ export function ImageViewer({
           )}
         </ToolbarButton>
       </div>
+
+      {/* Legend */}
+      {viewer.showBoxes && !forceHideBoxes && resultJson && Array.isArray(resultJson.detections) && resultJson.detections.length > 0 && (
+        <div className="pointer-events-none absolute bottom-10 left-3 flex flex-col gap-1 rounded bg-black/60 px-2 py-1.5">
+          {uniqueLabels(resultJson.detections.map((d) => d.label)).map((label) => (
+            <div key={label} className="flex items-center gap-1.5">
+              <span
+                className="h-2 w-2 shrink-0 rounded-sm"
+                style={{ backgroundColor: labelColor(label) }}
+              />
+              <span className="text-[10px] leading-none text-white">{labelDisplay(label)}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Scale readout */}
       <div className="pointer-events-none absolute bottom-3 left-3 rounded bg-black/60 px-2 py-1 text-xs text-white">

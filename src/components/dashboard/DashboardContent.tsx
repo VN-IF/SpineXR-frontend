@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { ArrowPathIcon } from '@heroicons/react/20/solid';
 import { casesApi } from '@/lib/api/index';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { CasesToolbar } from './CasesToolbar';
@@ -13,7 +12,6 @@ import { Pagination } from './Pagination';
 import type { CaseOut, CaseStatus, PaginatedResponse } from '@/types/api';
 
 const PAGE_SIZE = 20;
-const REFRESH_INTERVAL_MS = 10_000;
 
 type StatusFilter = CaseStatus | '';
 
@@ -90,20 +88,6 @@ export function DashboardContent() {
     };
   }, [fetchCases]);
 
-  // ── Auto-refresh when there are open cases ─────────────────────────────────
-
-  const hasOpenCases = result?.items.some((c) => c.status === 'open') ?? false;
-
-  useEffect(() => {
-    if (!hasOpenCases) return;
-
-    const timer = setInterval(() => {
-      void fetchCases(true);
-    }, REFRESH_INTERVAL_MS);
-
-    return () => clearInterval(timer);
-  }, [hasOpenCases, fetchCases]);
-
   // ── URL update helpers ─────────────────────────────────────────────────────
 
   const pushParams = useCallback(
@@ -158,13 +142,6 @@ export function DashboardContent() {
         onStatusChange={handleStatusChange}
       />
 
-      {/* Auto-refresh indicator */}
-      {hasOpenCases && (
-        <div className="flex items-center gap-1.5 text-xs text-slate-500">
-          <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          Auto-refreshing every 10 seconds
-        </div>
-      )}
 
       {/* Content area */}
       {loading && <CasesTableSkeleton />}
