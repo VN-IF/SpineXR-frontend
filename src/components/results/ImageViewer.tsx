@@ -443,6 +443,9 @@ function HoverTooltip({
     >
       <p className="font-semibold text-slate-900">{labelDisplay(detection.label)}</p>
       <p className="text-slate-500">{detection.label}</p>
+      {detection.vertebra && (
+        <p className="mt-0.5 text-slate-500">{detection.vertebra}</p>
+      )}
       <p className="mt-1 text-slate-700">{(detection.confidence * 100).toFixed(0)}%</p>
     </div>
   );

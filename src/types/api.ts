@@ -120,10 +120,15 @@ export interface BBox {
   y2: number;
 }
 
+export type Vertebra = 'Cervical' | 'Thoracic' | 'Lumbar' | 'Sacrum';
+
 export interface Detection {
   label: string;
+  label_vn?: string | null;
+  label_fr?: string | null;
   confidence: number;
   bbox: BBox;
+  vertebra?: Vertebra | null;
 }
 
 export interface ResultJson {

@@ -245,6 +245,11 @@ function DetectionItem({ detection, selected, onClick }: DetectionItemProps) {
         <span className="flex-1 text-sm font-semibold text-slate-900">
           {labelDisplay(detection.label)}
         </span>
+        {detection.vertebra && (
+          <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-600">
+            {detection.vertebra}
+          </span>
+        )}
         <span className="text-xs font-medium text-slate-700">{widthPct}%</span>
       </div>
       <p className="pl-4 text-xs text-slate-500">{detection.label}</p>
