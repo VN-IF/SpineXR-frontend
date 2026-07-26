@@ -29,6 +29,11 @@ RUN npm run build
 FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+# Docker sets HOSTNAME to the container ID, and Next's standalone server binds
+# to it — so `localhost` (the healthcheck + any same-container probe) can't
+# reach it. Pin to 0.0.0.0 so it listens on all interfaces.
+ENV HOSTNAME=0.0.0.0 \
+    PORT=3000
 RUN addgroup --system spinexr && adduser --system --ingroup spinexr spinexr
 
 COPY --from=builder --chown=spinexr:spinexr /app/public ./public
