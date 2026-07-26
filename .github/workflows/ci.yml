@@ -1,0 +1,39 @@
+name: CI
+
+# Lint + production build (build doubles as the TypeScript type-check) on every
+# PR and push to main. Reusable via workflow_call so the deploy pipeline gates on it.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Placeholder — CI only needs this to compile; real URLs are injected as
+      # Docker build-args per environment in deploy.yml.
+      NEXT_PUBLIC_API_URL: https://ci-placeholder.invalid
+      NEXT_PUBLIC_ENABLE_MSW: "false"
+      NEXT_PUBLIC_DEIDENTIFY: "on"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
