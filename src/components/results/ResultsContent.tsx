@@ -93,7 +93,7 @@ export function ResultsContent({ caseId, uploadId }: ResultsContentProps) {
         // Replace newest in runs with the fresh detail (BE list may omit result_json).
         setRuns((prev) => prev.map((x) => (x.id === detail.id ? detail : x)));
       }
-    } catch (err) {
+    } catch {
       if (!aliveRef.current) return;
       router.replace('/dashboard');
     } finally {

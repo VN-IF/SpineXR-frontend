@@ -20,15 +20,15 @@ export function useApi<T>(fetcher: () => Promise<T>): UseApiState<T> {
   const [error, setError] = useState<Error | null>(null);
   const abortedRef = useRef(false);
 
+  // Only touches state inside async callbacks — safe to call synchronously
+  // from the mount effect (no setState-in-effect).
   const run = useCallback(() => {
     abortedRef.current = false;
-    setLoading(true);
-    setError(null);
-
     fetcher()
       .then((result) => {
         if (!abortedRef.current) {
           setData(result);
+          setError(null);
         }
       })
       .catch((err: unknown) => {
@@ -43,6 +43,14 @@ export function useApi<T>(fetcher: () => Promise<T>): UseApiState<T> {
       });
   }, [fetcher]);
 
+  // Manual refetch: reset to the loading state, then fetch. These synchronous
+  // setState calls are an event handler here, not an effect body.
+  const refetch = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    run();
+  }, [run]);
+
   useEffect(() => {
     run();
     return () => {
@@ -50,5 +58,5 @@ export function useApi<T>(fetcher: () => Promise<T>): UseApiState<T> {
     };
   }, [run]);
 
-  return { data, loading, error, refetch: run };
+  return { data, loading, error, refetch };
 }

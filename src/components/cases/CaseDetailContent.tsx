@@ -63,7 +63,7 @@ export function CaseDetailContent({ caseId }: { caseId: string }) {
         if (!aliveRef.current) return;
         setCaseRow(c);
         setUploads(us);
-      } catch (err) {
+      } catch {
         if (!aliveRef.current) return;
         if (silent) {
           toast.error('Failed to refresh case. Will retry.');
