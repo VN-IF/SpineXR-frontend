@@ -161,6 +161,55 @@ export interface InferenceError {
   message: string;
 }
 
+// ── Trial (Phase 1) ───────────────────────────────────────────────────────────
+// Ephemeral doctor-trial flow. Nothing here is persisted client-side except the
+// in-memory session (see useTrialSession). The `/v1/trial/infer` endpoint returns
+// the ResultJson shape FLAT (top-level fields), which is exactly `ResultJson`.
+
+export type TrialLanguage = 'vi' | 'en' | 'fr';
+
+export interface TrialChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface TrialChatRequest {
+  result_json: ResultJson;
+  history: TrialChatMessage[];
+  message: string;
+  language: TrialLanguage;
+}
+
+export interface TrialReportRequest {
+  result_json: ResultJson;
+  language: TrialLanguage;
+}
+
+export interface TrialReportResponse {
+  text: string;
+  verdict: Record<string, unknown>;
+}
+
+export interface TrialFeedbackRequest {
+  rating: number; // 1..5
+  comment?: string | null;
+}
+
+export interface TrialFeedbackOut {
+  id: string;
+  rating: number;
+  created_at: string;
+}
+
+// Error codes surfaced by the trial endpoints (backend `error_code` field).
+export type TrialErrorCode =
+  | 'DEID_INCIDENT'
+  | 'FILE_TOO_LARGE'
+  | 'AI_DISPATCH_FAILED'
+  | 'AI_TIMEOUT'
+  | 'AI_INFERENCE_FAILED'
+  | 'AI_INVALID_RESPONSE';
+
 // ── Generic API error ─────────────────────────────────────────────────────────
 
 export interface ApiError {

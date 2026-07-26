@@ -26,6 +26,21 @@ export function labelDisplay(labelEn: string): string {
   return LABEL_MAP[labelEn]?.display ?? labelEn;
 }
 
+/**
+ * Language-aware display label for the trial flow. The AI ships all three
+ * languages on each detection (`label` / `label_vn` / `label_fr`); we pick by
+ * the doctor's selected language and fall back to the English `label` when a
+ * localised string is missing. Colours still key off `label` (see labelColor).
+ */
+export function labelDisplayFor(
+  detection: { label: string; label_vn?: string | null; label_fr?: string | null },
+  language: 'vi' | 'en' | 'fr',
+): string {
+  if (language === 'vi') return detection.label_vn?.trim() || labelDisplay(detection.label);
+  if (language === 'fr') return detection.label_fr?.trim() || labelDisplay(detection.label);
+  return labelDisplay(detection.label);
+}
+
 export function labelColor(labelEn: string): string {
   return LABEL_MAP[labelEn]?.color ?? FALLBACK_COLOR;
 }

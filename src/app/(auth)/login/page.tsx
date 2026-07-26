@@ -1,6 +1,8 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { LoginForm } from '@/components/auth/LoginForm';
 import { Logo } from '@/components/ui/logo';
+import { Spinner } from '@/components/ui/spinner';
 
 export const metadata: Metadata = {
   title: 'Login | SpineXR',
@@ -15,7 +17,14 @@ export default function LoginPage() {
         <p className="text-sm text-slate-500">Sign in to your account</p>
       </div>
 
-      <LoginForm />
+      {/*
+        LoginForm reads useSearchParams() (the `?from=` return path), which
+        suspends during prerendering — wrap it in a Suspense boundary like the
+        dashboard does. Without this, `next build` fails to statically render /login.
+      */}
+      <Suspense fallback={<div className="flex justify-center py-8"><Spinner size="lg" /></div>}>
+        <LoginForm />
+      </Suspense>
     </div>
   );
 }

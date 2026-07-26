@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRightStartOnRectangleIcon,
+  BeakerIcon,
   Cog6ToothIcon,
 } from '@heroicons/react/24/outline';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,16 @@ export function DashboardHeader() {
 
         {/* Right side */}
         <div className="flex items-center gap-4">
+          <Link href="/trial">
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<BeakerIcon className="h-4 w-4" />}
+            >
+              Trial
+            </Button>
+          </Link>
+
           {user?.role === 'admin' && (
             <Link href="/admin">
               <Button
