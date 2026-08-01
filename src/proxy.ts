@@ -2,11 +2,28 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const REFRESH_COOKIE = 'spinexr_rt';
 const ROLE_COOKIE = 'spinexr_role';
-const PUBLIC_PATHS = ['/login', '/forgot-password', '/reset-password', '/accept-invite'];
+// `/trial` is the public Phase-1 trial — reachable with no account at all.
+// NOTE: never put '/' in this list. The match below uses `startsWith`, so '/'
+// would match every route and make the entire site public, including /admin.
+const PUBLIC_PATHS = [
+  '/login',
+  '/forgot-password',
+  '/reset-password',
+  '/accept-invite',
+  '/trial',
+];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const hasRefreshCookie = request.cookies.has(REFRESH_COOKIE);
+
+  // Root: signed-in doctors land on their dashboard, everyone else on the
+  // public trial. Decided at the edge so there's no client-side redirect flash.
+  if (pathname === '/') {
+    const target = hasRefreshCookie ? '/dashboard' : '/trial';
+    return NextResponse.redirect(new URL(target, request.url));
+  }
+
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   // Already authed → don't let them sit on the login page

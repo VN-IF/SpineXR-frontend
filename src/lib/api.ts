@@ -79,7 +79,15 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (status !== 401 || originalRequest._retry || originalRequest.url?.includes('/auth/login')) {
+    // `/v1/trial/*` is the public trial — callers there may legitimately have no
+    // session. Never run the refresh/`auth:expired` dance for them, or an
+    // anonymous visitor would be bounced to /login mid-flow.
+    if (
+      status !== 401 ||
+      originalRequest._retry ||
+      originalRequest.url?.includes('/auth/login') ||
+      originalRequest.url?.includes('/v1/trial/')
+    ) {
       return Promise.reject(error);
     }
 
